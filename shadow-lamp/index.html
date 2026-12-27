@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Теневой фонарь</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10322b;--deep:#0a221d;--panel:#163f36;--line:#2a5a4e;--ink:#f4efe6;--soft:#b9cfc6;--birch:#e9c98f;--coral:#ff6f59;--light:#ffe2b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1{font:600 clamp(28px,5vw,44px)/1.05 Unbounded,Manrope,sans-serif;margin:0}
+header{padding:22px clamp(16px,3vw,32px) 10px;max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
+header p{margin:0;color:var(--soft);max-width:60ch}
+main{max-width:1320px;margin:0 auto;padding:8px clamp(16px,3vw,32px) 40px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--deep);border-radius:18px;padding:12px;position:sticky;top:12px}
+@media(max-width:900px){.stage{position:static}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{flex:none}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+button:hover{border-color:var(--birch)}
+button[aria-pressed=true]{background:var(--birch);color:#1d1a14;border-color:var(--birch);font-weight:700}
+button.main{background:var(--coral);border-color:var(--coral);color:#1b0d09;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--light);outline-offset:2px}
+.view{position:relative;display:grid;place-items:center;min-height:300px;background:#0b1a16;border-radius:12px;overflow:hidden}
+canvas#view{display:block;max-width:100%;max-height:70vh}
+.busy{position:absolute;top:10px;right:12px;font-size:13px;background:#000a;padding:4px 10px;border-radius:99px;display:none}
+.busy.on{display:block}
+.drop{outline:3px dashed var(--coral);outline-offset:-8px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 4px 4px;font-size:14px;color:var(--soft)}
+.stats b{color:var(--ink);font-weight:700}
+.warn{color:var(--coral);font-weight:600}
+.export{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.export button{flex:1 1 180px}
+.note{font-size:13px;color:var(--soft);margin:8px 4px 0}
+.controls{display:grid;gap:14px}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;margin:0;background:var(--panel)}
+legend{padding:0 6px;font-weight:700;color:var(--birch)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center;margin-top:10px}
+.row label{font-size:15px}
+.row small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+input[type=number],select{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--deep)}
+input[type=range]{width:100%;accent-color:var(--coral);min-height:32px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px}
+.slider{margin-top:10px}
+.slider .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.slider output{font-variant-numeric:tabular-nums;color:var(--soft)}
+.slider .top button{min-height:36px;padding:4px 12px;font-size:14px}
+.hide{display:none!important}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+.how{max-width:1320px;margin:0 auto;padding:0 clamp(16px,3vw,32px) 48px;color:var(--soft);font-size:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 28px}
+.how h2{font:600 17px/1.3 Unbounded,Manrope,sans-serif;color:var(--ink);margin:0 0 4px}
+.how p{margin:0}
+.copy{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.kit{max-width:1320px;margin:0 auto;padding:0 clamp(16px,3vw,32px) 24px}
+.kit h2{font:600 22px/1.2 Unbounded,Manrope,sans-serif;margin:8px 0 14px}
+.kitgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:18px}
+@media(max-width:900px){.kitgrid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.card h3{margin:0 0 8px;font-size:17px}
+.tblwrap{overflow-x:auto}
+#bom{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+#bom th,#bom td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+#bom th{color:var(--soft);font-weight:600}
+#bom td.n{text-align:right;white-space:nowrap}
+#bom input{width:84px;min-height:36px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--deep);text-align:right}
+#bom small{display:block;color:var(--soft)}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px}
+.totals div{background:var(--deep);border-radius:12px;padding:10px 12px}
+.totals b{display:block;font-size:22px;color:var(--light)}
+.calc{font-size:14px;margin:0 0 10px;padding:0;list-style:none}
+.calc li{padding:3px 0}
+.calc b{color:var(--light)}
+.totals .cur{outline:2px solid var(--birch)}
+h3.tot{font-size:15px;margin:14px 0 4px}
+#wiring svg{width:100%;height:auto;display:block;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Теневой фонарь</h1>
+  <p>Картинка превращается в панель, абажур или настенный короб с вырезами: свет проходит сквозь них и рисует её на стене. На выходе STL для принтера и SVG/DXF для лазера.</p>
+</header>
+<main>
+  <section class="stage" aria-label="Предпросмотр">
+    <div class="tabs" role="group" aria-label="Что показать">
+      <button id="tabPanel" aria-pressed="true">Панель</button>
+      <button id="tabShadow" aria-pressed="false">Тень на стене</button>
+      <button id="tabSource" aria-pressed="false">Исходник</button>
+    </div>
+    <div class="view" id="viewBox">
+      <canvas id="view" width="800" height="560" aria-label="Предпросмотр панели"></canvas>
+      <div class="busy" id="busy">Считаю…</div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="export">
+      <button class="main" id="dlStl">STL для 3D-печати</button>
+      <button id="dlSvg">SVG для лазера</button>
+      <button id="dlZip">DXF + SVG (ZIP)</button>
+    </div>
+    <p class="note" id="dlNote">Размеры во всех файлах в миллиметрах. Оранжевым на панели отмечены перемычки.</p>
+    <div class="copy hide" id="copyBox">
+      <button id="cpSvg">Скопировать SVG</button>
+      <button id="cpDxf">Скопировать DXF</button>
+    </div>
+  </section>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Картинка</legend>
+      <div class="seg">
+        <button id="pick" class="main">Загрузить картинку</button>
+        <button id="sample">Пример</button>
+      </div>
+      <input type="file" id="file" accept="image/*">
+      <p class="note" id="srcNote">Сейчас пример: ёлки, луна и птицы. Можно перетащить свою картинку на предпросмотр.</p>
+      <div class="seg" role="group" aria-label="Картинка на стене">
+        <button id="modeShadow" aria-pressed="true">Рисунок тенью</button>
+        <button id="modeLight" aria-pressed="false">Рисунок светом</button>
+      </div>
+      <input type="hidden" id="light" value="0">
+      <div class="slider">
+        <div class="top"><label for="threshold">Порог</label><span><output id="thrOut"></output> <button id="auto">Авто</button></span></div>
+        <input type="range" id="threshold" min="1" max="254" value="128">
+      </div>
+      <div class="slider">
+        <div class="top"><label for="blur">Сглаживание картинки, мм</label><output id="blurOut"></output></div>
+        <input type="range" id="blur" min="0" max="3" step="0.1" value="0.3">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Форма и размер</legend>
+      <div class="seg" role="group" aria-label="Форма">
+        <button id="shapeFlat" aria-pressed="true">Плоская панель</button>
+        <button id="shapeCyl" aria-pressed="false">Цилиндр-абажур</button>
+        <button id="shapeBox" aria-pressed="false">Короб на стену</button>
+      </div>
+      <p class="note boxOnly hide">Короб висит открытой стороной к стене, лампа внутри. Боковые стенки отбрасывают картинку на стену вокруг короба, середину картинки закрывает сам короб.</p>
+      <input type="hidden" id="shape" value="flat">
+      <div class="row flatOnly"><label for="width">Ширина панели, мм</label><input type="number" id="width" value="150" min="30" max="600" step="1"></div>
+      <div class="row cylOnly hide"><label for="diam">Диаметр, мм<small>внутренний, под источник света</small></label><input type="number" id="diam" value="100" min="30" max="300" step="1"></div>
+      <div class="row cylOnly hide"><label for="height">Высота, мм</label><input type="number" id="height" value="150" min="30" max="400" step="1"></div>
+      <div class="row cylOnly hide"><label for="repeat">Повторов по кругу</label><input type="number" id="repeat" value="1" min="1" max="8" step="1"></div>
+      <div class="row boxOnly hide"><label for="boxW">Ширина короба, мм</label><input type="number" id="boxW" value="150" min="60" max="400" step="1"></div>
+      <div class="row boxOnly hide"><label for="boxH">Высота короба, мм</label><input type="number" id="boxH" value="190" min="60" max="400" step="1"></div>
+      <div class="row boxOnly hide"><label for="boxD">Глубина короба, мм<small>высота боковых стенок, от стены до лицевой панели</small></label><input type="number" id="boxD" value="70" min="30" max="200" step="1"></div>
+      <div class="row boxOnly hide"><label for="lampH">Светодиод от стены, мм<small>ближе к лицевой панели, и картинка выходит крупнее</small></label><input type="number" id="lampH" value="55" min="15" max="200" step="1"></div>
+      <div class="row boxOnly hide"><label for="imgW">Ширина картинки на стене, мм</label><input type="number" id="imgW" value="600" min="150" max="3000" step="10"></div>
+      <div class="row boxOnly hide"><label for="edge">Кромка стенок, мм<small>сплошная полоса по краям боковин</small></label><input type="number" id="edge" value="2.5" min="1" max="10" step="0.5"></div>
+      <div class="row notBox"><label for="frame">Рамка, мм<small>сплошной край; у цилиндра это верхний и нижний обод</small></label><input type="number" id="frame" value="8" min="2" max="40" step="0.5"></div>
+      <div class="row"><label for="thick">Толщина, мм<small>у короба это ещё и толщина фанеры; под магниты от 3 мм</small></label><input type="number" id="thick" value="2" min="0.6" max="10" step="0.1"></div>
+    </fieldset>
+
+    <fieldset class="boxOnly hide">
+      <legend>Крепёж и электрика короба</legend>
+      <div class="seg" role="group" aria-label="Крепление боковин">
+        <button id="fixMag" aria-pressed="true">Магниты, съёмные</button>
+        <button id="fixScrew" aria-pressed="false">Саморезы, дешевле</button>
+      </div>
+      <input type="hidden" id="fix" value="mag">
+      <p class="note">На магнитах боковины снимаются рукой и меняются на другие картинки. На саморезах 2,2×9,5 то же самое, но с отвёрткой, и выходит на ~3 тыс ₸ дешевле.</p>
+      <div class="row"><label for="trayH">Высота основания, мм<small>основание крепится к стене, в его бортике гнёзда под магниты</small></label><input type="number" id="trayH" value="16" min="8" max="40" step="0.5"></div>
+      <div class="row magOnly"><label for="magD">Магнит: диаметр, мм<small>неодимовый диск</small></label><input type="number" id="magD" value="10" min="4" max="20" step="0.5"></div>
+      <div class="row magOnly"><label for="magT">Магнит: толщина, мм</label><input type="number" id="magT" value="2" min="1" max="5" step="0.5"></div>
+      <div class="row"><label for="magBack">Креплений у стены на сторону<small>магнитов или саморезов</small></label><input type="number" id="magBack" value="2" min="1" max="4" step="1"></div>
+      <div class="row"><label for="magFront">Креплений у панели на сторону</label><input type="number" id="magFront" value="1" min="1" max="4" step="1"></div>
+      <div class="row"><label for="btnD">Отверстие под кнопку, мм<small>кнопка с фиксацией ⌀16</small></label><input type="number" id="btnD" value="16" min="6" max="25" step="0.5"></div>
+      <div class="row"><label for="ledI">Ток светодиода, мА<small>100 мА хватает и не греет пластик</small></label><input type="number" id="ledI" value="100" min="20" max="350" step="10"></div>
+      <div class="row"><label for="ledA">Размер кристалла, мм<small>меньше кристалл, резче тень</small></label><input type="number" id="ledA" value="1" min="0.2" max="6" step="0.1"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Прочность и детали</legend>
+      <div class="row"><label for="bridge">Ширина перемычки, мм<small>держит островки, которые иначе выпадут</small></label><input type="number" id="bridge" value="1.6" min="0.6" max="6" step="0.1"></div>
+      <div class="row"><label for="feat">Мин. деталь, мм<small>тоньше этого линии и щели убираются</small></label><input type="number" id="feat" value="0.6" min="0" max="3" step="0.1"></div>
+      <div class="row"><label for="speck">Убрать мелочь, мм²<small>крошки и дырочки меньше этой площади</small></label><input type="number" id="speck" value="2" min="0" max="50" step="0.5"></div>
+      <div class="row"><label for="smooth">Сглаживание контура</label>
+        <select id="smooth"><option value="0">Нет, пиксельно</option><option value="1">Слегка</option><option value="2" selected>Мягко</option><option value="3">Сильно</option></select></div>
+      <div class="row"><label for="res">Точность сетки, мм<small>мельче точнее, но дольше</small></label>
+        <select id="res"><option value="0.2">0.2</option><option value="0.3" selected>0.3</option><option value="0.4">0.4</option><option value="0.5">0.5</option></select></div>
+    </fieldset>
+  </div>
+</main>
+
+<section class="kit boxOnly hide" id="kitSec" aria-label="Электрика, крепёж и себестоимость">
+  <h2>Электрика, крепёж и себестоимость</h2>
+  <div class="kitgrid">
+    <div class="card"><h3>Светодиод и питание</h3><div id="ledCalc"></div><div id="wiring"></div></div>
+    <div class="card wide"><h3>Комплектующие на один фонарь</h3>
+      <p class="note">Цены можно поправить, итог пересчитается. По умолчанию стоят цены с satu.kz и megaom.kz, которые я смотрел 24 декабря 2026 года. Это ориентир, у продавцов они меняются.</p>
+      <div class="tblwrap"><table id="bom"></table></div>
+      <label class="chk"><input type="checkbox" id="kpChargerOn"> добавить сетевой USB-адаптер 5 В</label>
+      <div id="costOut"></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" aria-label="Как пользоваться">
+  <div><h2>Какая картинка подходит</h2><p>Контрастный силуэт: деревья, животные, город, надписи. Фото тоже можно, но сначала подберите порог, чтобы осталось два-три крупных пятна.</p></div>
+  <div><h2>3D-печать</h2><p>Панель печатается плашмя, цилиндр стоя. PLA, слой 0.2 мм, перемычки от 1.2 мм. Свет лучше светодиодный: от свечи пластик плавится.</p></div>
+  <div><h2>Лазер по дереву</h2><p>Фанера 3 мм. Красная линия в SVG означает рез, внутренние контуры идут раньше наружного. Для фанеры ставьте перемычки от 1.6 мм и мин. деталь от 0.8 мм.</p></div>
+  <div><h2>Короб на стену</h2><p>STL приходит архивом из 6 деталей: лицевая панель со стойкой под светодиод и бортиком, основание с двумя подвесами-«замочными скважинами» и 4 съёмные боковины. Всё печатается плашмя, без поддержек. Основание вешается на два самореза 3,5×30 с дюбелями. В версии на магнитах вклейте магниты в пазы бортиков и в гнёзда боковин, проверяя полярность парой, и боковины снимаются рукой. В дешёвой версии боковины прикручиваются саморезами 2,2×9,5 в прорези бортиков. Для лазера в SVG/DXF развёртка: панель, боковины, дно основания, полосы бортиков и кольца стойки.</p></div>
+  <div><h2>Чем резче тень</h2><p>Тем меньше источник света и дальше стена. Точечный светодиод даёт чёткий рисунок, лампа с матовой колбой размывает его.</p></div>
+</section>
+
+<script id="src-earcut">
+/* earcut 2.2.4 — (c) 2016 Mapbox, ISC License. https://github.com/mapbox/earcut */
+!function(e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define([],e):("undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:this).earcut=e()}(function(){return function r(x,i,u){function f(n,e){if(!i[n]){if(!x[n]){var t="function"==typeof require&&require;if(!e&&t)return t(n,!0);if(o)return o(n,!0);throw(e=new Error("Cannot find module '"+n+"'")).code="MODULE_NOT_FOUND",e}t=i[n]={exports:{}},x[n][0].call(t.exports,function(e){return f(x[n][1][e]||e)},t,t.exports,r,x,i,u)}return i[n].exports}for(var o="function"==typeof require&&require,e=0;e<u.length;e++)f(u[e]);return f}({1:[function(e,n,t){"use strict";function r(e,n,t){t=t||2;var r,x,i,u,f,o=n&&n.length,v=o?n[0]*t:e.length,p=s(e,0,v,t,!0),y=[];if(p&&p.next!==p.prev){if(o&&(p=function(e,n,t,r){var x,i,u,f,o=[];for(x=0,i=n.length;x<i;x++)f=n[x]*r,u=x<i-1?n[x+1]*r:e.length,(f=s(e,f,u,r,!1))===f.next&&(f.steiner=!0),o.push(function(e){var n=e,t=e;for(;(n.x<t.x||n.x===t.x&&n.y<t.y)&&(t=n),n=n.next,n!==e;);return t}(f));for(o.sort(c),x=0;x<o.length;x++)t=function(e,n){var t=function(e,n){var t,r=n,x=e.x,i=e.y,u=-1/0;do{if(i<=r.y&&i>=r.next.y&&r.next.y!==r.y){var f=r.x+(i-r.y)*(r.next.x-r.x)/(r.next.y-r.y);if(f<=x&&u<f&&(u=f,t=r.x<r.next.x?r:r.next,f===x))return t}}while(r=r.next,r!==n);if(!t)return null;var o,v=t,p=t.x,y=t.y,a=1/0;r=t;for(;x>=r.x&&r.x>=p&&x!==r.x&&D(i<y?x:u,i,p,y,i<y?u:x,i,r.x,r.y)&&(o=Math.abs(i-r.y)/(x-r.x),_(r,e)&&(o<a||o===a&&(r.x>t.x||r.x===t.x&&function(e,n){return E(e.prev,e,n.prev)<0&&E(n.next,e,e.next)<0}(t,r)))&&(t=r,a=o)),r=r.next,r!==v;);return t}(e,n);if(!t)return n;n=j(t,e);return q(n,n.next),q(t,t.next)}(o[x],t);return t}(e,n,p,t)),e.length>80*t){for(var a=r=e[0],l=x=e[1],h=t;h<v;h+=t)(i=e[h])<a&&(a=i),(u=e[h+1])<l&&(l=u),r<i&&(r=i),x<u&&(x=u);f=0!==(f=Math.max(r-a,x-l))?32767/f:0}O(p,y,t,a,l,f,0)}return y}function s(e,n,t,r,x){var i,u;if(x===0<d(e,n,t,r))for(i=n;i<t;i+=r)u=f(i,e[i],e[i+1],u);else for(i=t-r;n<=i;i-=r)u=f(i,e[i],e[i+1],u);return u&&N(u,u.next)&&(C(u),u=u.next),u}function q(e,n){if(!e)return e;n=n||e;var t,r=e;do{if(t=!1,r.steiner||!N(r,r.next)&&0!==E(r.prev,r,r.next))r=r.next;else{if(C(r),(r=n=r.prev)===r.next)break;t=!0}}while(t||r!==n);return n}function O(e,n,t,r,x,i,u){if(e){if(!u&&i){for(var f=e,o=r,v=x,p=i,y=f;0===y.z&&(y.z=k(y.x,y.y,o,v,p)),y.prevZ=y.prev,y.nextZ=y.next,(y=y.next)!==f;);y.prevZ.nextZ=null,y.prevZ=null;var a,l,h,s,c,d,Z,g,w=y,M=1;do{for(l=w,c=w=null,d=0;l;){for(d++,h=l,a=Z=0;a<M&&(Z++,h=h.nextZ);a++);for(g=M;0<Z||0<g&&h;)0!==Z&&(0===g||!h||l.z<=h.z)?(l=(s=l).nextZ,Z--):(h=(s=h).nextZ,g--),c?c.nextZ=s:w=s,s.prevZ=c,c=s;l=h}}while(c.nextZ=null,M*=2,1<d)}for(var b,m,z=e;e.prev!==e.next;)if(b=e.prev,m=e.next,i?function(e,n,t,r){var x=e.prev,i=e,u=e.next;if(0<=E(x,i,u))return;var f=x.x,o=i.x,v=u.x,p=x.y,y=i.y,a=u.y,l=f<o?f<v?f:v:o<v?o:v,h=p<y?p<a?p:a:y<a?y:a,s=o<f?v<f?f:v:v<o?o:v,c=y<p?a<p?p:a:a<y?y:a,d=k(l,h,n,t,r),Z=k(s,c,n,t,r),g=e.prevZ,w=e.nextZ;for(;g&&g.z>=d&&w&&w.z<=Z;){if(g.x>=l&&g.x<=s&&g.y>=h&&g.y<=c&&g!==x&&g!==u&&D(f,p,o,y,v,a,g.x,g.y)&&0<=E(g.prev,g,g.next))return;if(g=g.prevZ,w.x>=l&&w.x<=s&&w.y>=h&&w.y<=c&&w!==x&&w!==u&&D(f,p,o,y,v,a,w.x,w.y)&&0<=E(w.prev,w,w.next))return;w=w.nextZ}for(;g&&g.z>=d;){if(g.x>=l&&g.x<=s&&g.y>=h&&g.y<=c&&g!==x&&g!==u&&D(f,p,o,y,v,a,g.x,g.y)&&0<=E(g.prev,g,g.next))return;g=g.prevZ}for(;w&&w.z<=Z;){if(w.x>=l&&w.x<=s&&w.y>=h&&w.y<=c&&w!==x&&w!==u&&D(f,p,o,y,v,a,w.x,w.y)&&0<=E(w.prev,w,w.next))return;w=w.nextZ}return 1}(e,r,x,i):function(e){var n=e.prev,t=e,e=e.next;if(0<=E(n,t,e))return;var r=n.x,x=t.x,i=e.x,u=n.y,f=t.y,o=e.y,v=r<x?r<i?r:i:x<i?x:i,p=u<f?u<o?u:o:f<o?f:o,y=x<r?i<r?r:i:i<x?x:i,a=f<u?o<u?u:o:o<f?f:o,l=e.next;for(;l!==n;){if(l.x>=v&&l.x<=y&&l.y>=p&&l.y<=a&&D(r,u,x,f,i,o,l.x,l.y)&&0<=E(l.prev,l,l.next))return;l=l.next}return 1}(e))n.push(b.i/t|0),n.push(e.i/t|0),n.push(m.i/t|0),C(e),e=m.next,z=m.next;else if((e=m)===z){u?1===u?O(e=function(e,n,t){var r=e;do{var x=r.prev,i=r.next.next}while(!N(x,i)&&U(x,r,r.next,i)&&_(x,i)&&_(i,x)&&(n.push(x.i/t|0),n.push(r.i/t|0),n.push(i.i/t|0),C(r),C(r.next),r=e=i),r=r.next,r!==e);return q(r)}(q(e),n,t),n,t,r,x,i,2):2===u&&function(e,n,t,r,x,i){var u=e;do{for(var f,o=u.next.next;o!==u.prev;){if(u.i!==o.i&&function(e,n){return e.next.i!==n.i&&e.prev.i!==n.i&&!function(e,n){var t=e;do{if(t.i!==e.i&&t.next.i!==e.i&&t.i!==n.i&&t.next.i!==n.i&&U(t,t.next,e,n))return 1}while(t=t.next,t!==e);return}(e,n)&&(_(e,n)&&_(n,e)&&function(e,n){var t=e,r=!1,x=(e.x+n.x)/2,i=(e.y+n.y)/2;for(;t.y>i!=t.next.y>i&&t.next.y!==t.y&&x<(t.next.x-t.x)*(i-t.y)/(t.next.y-t.y)+t.x&&(r=!r),t=t.next,t!==e;);return r}(e,n)&&(E(e.prev,e,n.prev)||E(e,n.prev,n))||N(e,n)&&0<E(e.prev,e,e.next)&&0<E(n.prev,n,n.next))}(u,o))return f=j(u,o),u=q(u,u.next),f=q(f,f.next),O(u,n,t,r,x,i,0),O(f,n,t,r,x,i,0);o=o.next}}while(u=u.next,u!==e)}(e,n,t,r,x,i):O(q(e),n,t,r,x,i,1);break}}}function c(e,n){return e.x-n.x}function k(e,n,t,r,x){return(e=1431655765&((e=858993459&((e=252645135&((e=16711935&((e=(e-t)*x|0)|e<<8))|e<<4))|e<<2))|e<<1))|(n=1431655765&((n=858993459&((n=252645135&((n=16711935&((n=(n-r)*x|0)|n<<8))|n<<4))|n<<2))|n<<1))<<1}function D(e,n,t,r,x,i,u,f){return(e-u)*(i-f)<=(x-u)*(n-f)&&(t-u)*(n-f)<=(e-u)*(r-f)&&(x-u)*(r-f)<=(t-u)*(i-f)}function E(e,n,t){return(n.y-e.y)*(t.x-n.x)-(n.x-e.x)*(t.y-n.y)}function N(e,n){return e.x===n.x&&e.y===n.y}function U(e,n,t,r){var x=v(E(e,n,t)),i=v(E(e,n,r)),u=v(E(t,r,e)),f=v(E(t,r,n));return x!==i&&u!==f||(0===x&&o(e,t,n)||(0===i&&o(e,r,n)||(0===u&&o(t,e,r)||!(0!==f||!o(t,n,r)))))}function o(e,n,t){return n.x<=Math.max(e.x,t.x)&&n.x>=Math.min(e.x,t.x)&&n.y<=Math.max(e.y,t.y)&&n.y>=Math.min(e.y,t.y)}function v(e){return 0<e?1:e<0?-1:0}function _(e,n){return E(e.prev,e,e.next)<0?0<=E(e,n,e.next)&&0<=E(e,e.prev,n):E(e,n,e.prev)<0||E(e,e.next,n)<0}function j(e,n){var t=new u(e.i,e.x,e.y),r=new u(n.i,n.x,n.y),x=e.next,i=n.prev;return(e.next=n).prev=e,(t.next=x).prev=t,(r.next=t).prev=r,(i.next=r).prev=i,r}function f(e,n,t,r){e=new u(e,n,t);return r?(e.next=r.next,(e.prev=r).next.prev=e,r.next=e):(e.prev=e).next=e,e}function C(e){e.next.prev=e.prev,e.prev.next=e.next,e.prevZ&&(e.prevZ.nextZ=e.nextZ),e.nextZ&&(e.nextZ.prevZ=e.prevZ)}function u(e,n,t){this.i=e,this.x=n,this.y=t,this.prev=null,this.next=null,this.z=0,this.prevZ=null,this.nextZ=null,this.steiner=!1}function d(e,n,t,r){for(var x=0,i=n,u=t-r;i<t;i+=r)x+=(e[u]-e[i])*(e[i+1]+e[u+1]),u=i;return x}n.exports=r,(n.exports.default=r).deviation=function(e,n,t,r){var x=n&&n.length,i=x?n[0]*t:e.length,u=Math.abs(d(e,0,i,t));if(x)for(var f=0,o=n.length;f<o;f++){var v=n[f]*t,p=f<o-1?n[f+1]*t:e.length;u-=Math.abs(d(e,v,p,t))}for(var y=0,f=0;f<r.length;f+=3){var a=r[f]*t,l=r[f+1]*t,h=r[f+2]*t;y+=Math.abs((e[a]-e[h])*(e[1+l]-e[1+a])-(e[a]-e[l])*(e[1+h]-e[1+a]))}return 0===u&&0===y?0:Math.abs((y-u)/u)},r.flatten=function(e){for(var n=e[0][0].length,t={vertices:[],holes:[],dimensions:n},r=0,x=0;x<e.length;x++){for(var i=0;i<e[x].length;i++)for(var u=0;u<n;u++)t.vertices.push(e[x][i][u]);0<x&&(r+=e[x-1].length,t.holes.push(r))}return t}},{}]},{},[1])(1)});
+
+</script>
+<script id="src-core">
+/* Shadow lamp core: image -> cut mask with bridges -> contours -> STL / SVG / DXF / ZIP.
+   Works in the page, in a Web Worker and in Node. Units: grid cells and millimetres. */
+(function (root) {
+  'use strict';
+  const C = {};
+
+  /* ---------- image ---------- */
+  C.luminance = function (rgba, n) {
+    const L = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = rgba[i * 4 + 3] / 255;
+      const l = 0.2126 * rgba[i * 4] + 0.7152 * rgba[i * 4 + 1] + 0.0722 * rgba[i * 4 + 2];
+      L[i] = l * a + 255 * (1 - a);
+    }
+    return L;
+  };
+
+  function boxPass(src, dst, w, h, r, horiz) {
+    const len = horiz ? w : h, lines = horiz ? h : w;
+    for (let l = 0; l < lines; l++) {
+      const at = horiz ? (k) => l * w + k : (k) => k * w + l;
+      let acc = 0;
+      for (let k = -r; k <= r; k++) acc += src[at(Math.min(len - 1, Math.max(0, k)))];
+      for (let k = 0; k < len; k++) {
+        dst[at(k)] = acc / (2 * r + 1);
+        acc += src[at(Math.min(len - 1, k + r + 1))] - src[at(Math.max(0, k - r))];
+      }
+    }
+  }
+  C.blur = function (L, w, h, r) {
+    if (r < 1) return L;
+    let a = Float32Array.from(L), b = new Float32Array(L.length);
+    for (let i = 0; i < 3; i++) { boxPass(a, b, w, h, r, true); boxPass(b, a, w, h, r, false); }
+    return a;
+  };
+  C.otsu = function (L) {
+    const hist = new Float64Array(256);
+    for (let i = 0; i < L.length; i++) hist[Math.max(0, Math.min(255, L[i] | 0))]++;
+    const n = L.length; let sum = 0;
+    for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sB = 0, wB = 0, best = 0, t = 128;
+    for (let i = 0; i < 256; i++) {
+      wB += hist[i]; if (!wB) continue;
+      const wF = n - wB; if (!wF) break;
+      sB += i * hist[i];
+      const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+      if (v > best) { best = v; t = i + 0.5; }
+    }
+    return Math.round(t);
+  };
+
+  /* ---------- morphology on a 0/1 mask, outside counts as solid ---------- */
+  function morph(m, w, h, r, grow) {
+    if (r < 1) return m;
+    const t = new Uint8Array(m.length), o = new Uint8Array(m.length);
+    const pick = grow ? 1 : 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let v = 1 - pick;
+      for (let k = -r; k <= r && v !== pick; k++) { const xx = x + k; const s = (xx < 0 || xx >= w) ? 1 : m[y * w + xx]; if (s === pick) v = pick; }
+      t[y * w + x] = v;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let v = 1 - pick;
+      for (let k = -r; k <= r && v !== pick; k++) { const yy = y + k; const s = (yy < 0 || yy >= h) ? 1 : t[yy * w + x]; if (s === pick) v = pick; }
+      o[y * w + x] = v;
+    }
+    return o;
+  }
+  C.open = (m, w, h, r) => morph(morph(m, w, h, r, false), w, h, r, true);
+  C.close = (m, w, h, r) => morph(morph(m, w, h, r, true), w, h, r, false);
+
+  /* 4-connected labelling of cells equal to val */
+  C.label = function (m, w, h, val) {
+    const lab = new Int32Array(m.length).fill(-1), sizes = [], stack = new Int32Array(m.length);
+    let n = 0;
+    for (let i = 0; i < m.length; i++) {
+      if (m[i] !== val || lab[i] >= 0) continue;
+      let sp = 0, size = 0; stack[sp++] = i; lab[i] = n;
+      while (sp) {
+        const c = stack[--sp]; size++;
+        const x = c % w, y = (c - x) / w;
+        if (x > 0 && m[c - 1] === val && lab[c - 1] < 0) { lab[c - 1] = n; stack[sp++] = c - 1; }
+        if (x < w - 1 && m[c + 1] === val && lab[c + 1] < 0) { lab[c + 1] = n; stack[sp++] = c + 1; }
+        if (y > 0 && m[c - w] === val && lab[c - w] < 0) { lab[c - w] = n; stack[sp++] = c - w; }
+        if (y < h - 1 && m[c + w] === val && lab[c + w] < 0) { lab[c + w] = n; stack[sp++] = c + w; }
+      }
+      sizes.push(size); n++;
+    }
+    return { lab, sizes, n };
+  };
+
+  /* flip components of value val smaller than minCells (keeps the one holding cell keep) */
+  C.removeSmall = function (m, w, h, val, minCells, keep) {
+    if (minCells < 1) return 0;
+    const { lab, sizes } = C.label(m, w, h, val);
+    const keepLab = keep >= 0 ? lab[keep] : -1;
+    let removed = 0;
+    const kill = sizes.map((s, i) => s < minCells && i !== keepLab);
+    for (let i = 0; i < m.length; i++) if (lab[i] >= 0 && kill[lab[i]]) { m[i] = 1 - val; }
+    kill.forEach(k => { if (k) removed++; });
+    return removed;
+  };
+
+  /* cells touching only by a corner become solid, so every contour is a simple loop */
+  C.fixDiagonals = function (m, w, h) {
+    let changed = true, passes = 0, total = 0;
+    while (changed && passes++ < 50) {
+      changed = false;
+      for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) {
+        const i = y * w + x, a = m[i], b = m[i + 1], c = m[i + w], d = m[i + w + 1];
+        if (a && d && !b && !c) { m[i + 1] = 1; changed = true; total++; }
+        else if (b && c && !a && !d) { m[i] = 1; changed = true; total++; }
+      }
+    }
+    return total;
+  };
+
+  function stampSegment(m, br, w, h, px, py, qx, qy, bw) {
+    let dx = qx - px, dy = qy - py; const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    const e = bw * 0.5 + 0.5;
+    px -= dx * e; py -= dy * e; qx += dx * e; qy += dy * e;
+    const r = bw / 2, L = len + 2 * e;
+    const x0 = Math.max(0, Math.floor(Math.min(px, qx) - r - 1)), x1 = Math.min(w - 1, Math.ceil(Math.max(px, qx) + r + 1));
+    const y0 = Math.max(0, Math.floor(Math.min(py, qy) - r - 1)), y1 = Math.min(h - 1, Math.ceil(Math.max(py, qy) + r + 1));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const cx = x + 0.5 - px, cy = y + 0.5 - py;
+      const t = Math.max(0, Math.min(L, cx * dx + cy * dy));
+      const ex = cx - dx * t, ey = cy - dy * t;
+      if (ex * ex + ey * ey <= r * r) { const i = y * w + x; if (!m[i]) br[i] = 1; m[i] = 1; }
+    }
+  }
+
+  /* connect every solid island to the solid part that holds cell 0 (the frame) */
+  C.addBridges = function (m, w, h, bw) {
+    const br = new Uint8Array(m.length);
+    const N = m.length, src = new Int32Array(N), queue = new Int32Array(N);
+    let rounds = 0, bridges = 0, islandsStart = -1;
+    for (;;) {
+      const { lab, n } = C.label(m, w, h, 1);
+      const main = lab[0];
+      if (islandsStart < 0) islandsStart = n - 1;
+      if (n <= 1) break;
+      src.fill(-1);
+      let qh = 0, qt = 0;
+      for (let i = 0; i < N; i++) if (lab[i] === main) { src[i] = i; queue[qt++] = i; }
+      while (qh < qt) {
+        const c = queue[qh++], x = c % w, y = (c - x) / w, s = src[c];
+        for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+          if (!ox && !oy) continue;
+          const xx = x + ox, yy = y + oy;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const j = yy * w + xx;
+          if (src[j] < 0) { src[j] = s; queue[qt++] = j; }
+        }
+      }
+      const best = new Float64Array(n).fill(Infinity), bi = new Int32Array(n).fill(-1);
+      for (let i = 0; i < N; i++) {
+        const l = lab[i]; if (l < 0 || l === main) continue;
+        const s = src[i]; const dx = (i % w) - (s % w), dy = ((i / w) | 0) - ((s / w) | 0);
+        const d = dx * dx + dy * dy;
+        if (d < best[l]) { best[l] = d; bi[l] = i; }
+      }
+      let dmin = Infinity;
+      for (let l = 0; l < n; l++) if (l !== main && best[l] < dmin) dmin = best[l];
+      const lim = rounds > 300 ? Infinity : Math.pow(Math.sqrt(dmin) * 1.5 + 4, 2);
+      for (let l = 0; l < n; l++) {
+        if (l === main || best[l] > lim || bi[l] < 0) continue;
+        const i = bi[l], s = src[i];
+        stampSegment(m, br, w, h, (i % w) + 0.5, ((i / w) | 0) + 0.5, (s % w) + 0.5, ((s / w) | 0) + 0.5, bw);
+        bridges++;
+      }
+      rounds++;
+    }
+    return { bridgeMask: br, bridges, islands: Math.max(0, islandsStart) };
+  };
+
+  /* ---------- contours: cell-edge tracing, solid on the left (y down) ---------- */
+  const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+  C.trace = function (m, w, h) {
+    const W1 = w + 1, bits = new Uint8Array(W1 * (h + 1));
+    const get = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : m[y * w + x];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!m[y * w + x]) continue;
+      if (!get(x, y - 1)) bits[y * W1 + x + 1] |= 1 << 2;
+      if (!get(x, y + 1)) bits[(y + 1) * W1 + x] |= 1 << 0;
+      if (!get(x - 1, y)) bits[y * W1 + x] |= 1 << 1;
+      if (!get(x + 1, y)) bits[(y + 1) * W1 + x + 1] |= 1 << 3;
+    }
+    const loops = [];
+    for (let v0 = 0; v0 < bits.length; v0++) {
+      while (bits[v0]) {
+        let d = 0; while (!(bits[v0] & (1 << d))) d++;
+        const pts = []; let v = v0, prev = -1, guard = 0;
+        for (;;) {
+          bits[v] &= ~(1 << d);
+          if (d !== prev) { pts.push(v % W1, (v / W1) | 0); prev = d; }
+          const x = (v % W1) + DX[d], y = ((v / W1) | 0) + DY[d];
+          v = y * W1 + x;
+          if (!bits[v]) break;
+          const L = (d + 3) & 3, R = (d + 1) & 3;
+          if (bits[v] & (1 << L)) d = L; else if (bits[v] & (1 << d)) { /* straight */ } else d = R;
+          if (++guard > 1e8) break;
+        }
+        if (pts.length >= 6) loops.push(pts);
+      }
+    }
+    return loops;
+  };
+
+  function rdpOpen(pts, a, b, tol2, keep) {
+    const stack = [[a, b]];
+    while (stack.length) {
+      const [i, j] = stack.pop();
+      const ax = pts[2 * i], ay = pts[2 * i + 1], bx = pts[2 * j], by = pts[2 * j + 1];
+      const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+      let md = -1, mk = -1;
+      for (let k = i + 1; k < j; k++) {
+        const px = pts[2 * k] - ax, py = pts[2 * k + 1] - ay;
+        let d2;
+        if (L2 === 0) d2 = px * px + py * py;
+        else { const c = px * dy - py * dx; d2 = c * c / L2; }
+        if (d2 > md) { md = d2; mk = k; }
+      }
+      if (mk >= 0 && md > tol2) { keep[mk] = 1; stack.push([i, mk], [mk, j]); }
+    }
+  }
+  C.simplify = function (pts, tol) {
+    const n = pts.length / 2; if (n < 4) return pts;
+    const ext = new Float64Array(2 * (n + 1)); ext.set(pts); ext[2 * n] = pts[0]; ext[2 * n + 1] = pts[1];
+    let far = 0, fd = -1;
+    for (let k = 1; k < n; k++) { const d = (pts[2 * k] - pts[0]) ** 2 + (pts[2 * k + 1] - pts[1]) ** 2; if (d > fd) { fd = d; far = k; } }
+    const keep = new Uint8Array(n + 1); keep[0] = 1; keep[far] = 1;
+    rdpOpen(ext, 0, far, tol * tol, keep); rdpOpen(ext, far, n, tol * tol, keep);
+    const out = [];
+    for (let k = 0; k < n; k++) if (keep[k]) out.push(pts[2 * k], pts[2 * k + 1]);
+    return out.length >= 6 ? out : pts;
+  };
+
+  C.chaikin = function (pts, iters, pinned) {
+    for (let it = 0; it < iters; it++) {
+      const n = pts.length / 2, out = [];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const ax = pts[2 * i], ay = pts[2 * i + 1], bx = pts[2 * j], by = pts[2 * j + 1];
+        const pa = pinned(ax, ay), pb = pinned(bx, by);
+        if (pa) out.push(ax, ay); else out.push(0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by);
+        if (!pb) out.push(0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by);
+      }
+      pts = out;
+    }
+    return pts;
+  };
+
+  C.area = function (p) {
+    let s = 0; const n = p.length / 2;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; s += p[2 * i] * p[2 * j + 1] - p[2 * j] * p[2 * i + 1]; }
+    return s / 2;
+  };
+
+  C.dropCollinear = function (p) {
+    let pts = p;
+    for (let pass = 0; pass < 3; pass++) {
+      const n = pts.length / 2, out = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i + n - 1) % n, b = (i + 1) % n;
+        const ax = pts[2 * a], ay = pts[2 * a + 1], x = pts[2 * i], y = pts[2 * i + 1], bx = pts[2 * b], by = pts[2 * b + 1];
+        const cr = (x - ax) * (by - ay) - (y - ay) * (bx - ax), L = Math.hypot(bx - ax, by - ay);
+        if (L > 0 && Math.abs(cr) / L < 1e-6 && (x - ax) * (bx - x) + (y - ay) * (by - y) > 0 && out.length) continue;
+        out.push(x, y);
+      }
+      if (out.length === pts.length || out.length < 6) break;
+      pts = out;
+    }
+    return pts;
+  };
+
+  C.densify = function (p, s) {
+    const n = p.length / 2, out = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ax = p[2 * i], ay = p[2 * i + 1], bx = p[2 * j], by = p[2 * j + 1];
+      const k = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / s));
+      for (let t = 0; t < k; t++) out.push(ax + (bx - ax) * t / k, ay + (by - ay) * t / k);
+    }
+    return out;
+  };
+
+  /* ---------- the whole pipeline ----------
+     p: {gw, gh, res, frame:{l,r,t,b} cells, tiles:[{x,y}], iw, ih, lum (iw*ih), threshold, light,
+         blurCells, featCells, minSolidCells, minHoleCells, bridgeCells, tolCells, smooth} */
+  C.process = function (p) {
+    const { gw, gh } = p;
+    let L = C.blur(p.lum, p.iw, p.ih, p.blurCells | 0);
+    const m = new Uint8Array(gw * gh).fill(1);
+    for (const t of p.tiles) {
+      for (let y = 0; y < p.ih; y++) for (let x = 0; x < p.iw; x++) {
+        const gx = t.x + x, gy = t.y + y;
+        if (gx < p.frame.l || gy < p.frame.t || gx >= gw - p.frame.r || gy >= gh - p.frame.b) continue;
+        const v = L[y * p.iw + x];
+        m[gy * gw + gx] = p.light ? (v >= p.threshold ? 1 : 0) : (v < p.threshold ? 1 : 0);
+      }
+    }
+    return C.finish(m, gw, gh, p.frame, p);
+  };
+
+  /* cleanup, bridges and contours for a 0/1 grid; loops come back scaled by p.res */
+  C.finish = function (m, gw, gh, frame, p) {
+    let mm = m;
+    if (p.featCells > 0) { mm = C.open(mm, gw, gh, p.featCells); mm = C.close(mm, gw, gh, p.featCells); }
+    // frame stays solid
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++)
+      if (x < frame.l || y < frame.t || x >= gw - frame.r || y >= gh - frame.b) mm[y * gw + x] = 1;
+    const specks = C.removeSmall(mm, gw, gh, 1, p.minSolidCells, 0);
+    C.removeSmall(mm, gw, gh, 0, p.minHoleCells, -1);
+    C.fixDiagonals(mm, gw, gh);
+    const b = C.addBridges(mm, gw, gh, p.bridgeCells);
+    C.removeSmall(mm, gw, gh, 0, Math.max(2, p.minHoleCells >> 1), -1);
+    C.fixDiagonals(mm, gw, gh);
+    if (p.carve) { p.carve(mm); C.fixDiagonals(mm, gw, gh); }
+    const raw = C.trace(mm, gw, gh);
+    const pin = (x, y) => x === 0 || y === 0 || x === gw || y === gh;
+    const loops = raw.map(l => {
+      let q = C.simplify(l, p.tolCells);
+      if (p.smooth > 0) q = C.chaikin(q, p.smooth, pin);
+      return q.map(v => v * p.res);
+    });
+    let holes = 0; for (const l of loops) if (C.area(l) > 0) holes++;
+    return { mask: mm, bridgeMask: b.bridgeMask, bridges: b.bridges, islands: b.islands, specks, loops, holes, W: gw * p.res, H: gh * p.res };
+  };
+
+  /* ---------- wall box: a box on the wall, an LED inside, the side walls throw the picture around it ----------
+     Wall plane: X right, Y down, origin at the box centre; Z out of the wall. The LED sits at (0, 0, h) and shines at the wall.
+     The box has three kinds of parts:
+       back tray  - lies on the wall, hangs on two screws through keyhole slots, a rim of height trayH with magnet slots;
+       front unit - the front plate with a rim (height frH, magnet slots), a hole for the switch and a post that holds the LED;
+       4 walls    - the stencils, Z = 0..D, held to both rims by disc magnets glued into pockets on their inner face.
+     Each wall is a flat part with u along it and v from the front edge (v=0, Z=D) to the wall edge (v=D, Z=0);
+     a wall point Q maps through the LED onto the wall at P = Q*h/(h-Z). */
+  C.boxDefaults = { c: 0.2, rimW: 4, mD: 10, mT: 2, magBack: 2, magFront: 1, btnD: 16, btnDepth: 22, ledA: 1, cableW: 6, cableH: 6, postA: 22, postIn: 16 };
+  C.boxGeom = function (b0) {
+    const b = Object.assign({}, C.boxDefaults, b0);
+    const { W, H, D, t, c, rimW, mD } = b;
+    const scr = b.fix === 'screw';
+    // magnets need a rim tall enough for the disc; a screw needs only room for its hole
+    b.trayH = Math.max(b.trayH || 0, scr ? t + 8 : t + mD + 2);   // floor + rim, from the wall
+    b.frH = Math.max(b.frH || 0, scr ? 10 : mD + 2);              // front rim, from the front plate inwards
+    b.hMin = b.trayH + 5; b.hMax = D - b.frH - 0.5;
+    b.h = Math.min(Math.max(b.h, b.hMin), b.hMax);
+    b.Lx = W - 2 * t - 2 * c; b.Ly = H - 2 * t - 2 * c;     // outer size of both rims (they sit inside the walls)
+    if (scr) {
+      // self-tapping screw 2.2: a 1.7 mm slit in the rim, open at the outer face, takes the thread at any height;
+      // the wall gets a 2.6 mm through hole
+      b.slotW = 1.7; b.slotD = b.rimW - 1;
+      b.pocketR = 1.3; b.pocketD = t;
+      b.rowBack = (b.trayH + t) / 2; b.rowFront = b.frH / 2;        // hole centre: from the wall / from the front plate
+      b.holeR = 0.9;                                                // pilot hole in a plywood rim strip
+    } else {
+      b.slotW = mD + 0.4; b.slotD = b.mT + 0.25;              // magnet slot in a rim, open at the rim's free edge
+      b.pocketR = (mD + 0.3) / 2; b.pocketD = b.mT + 0.2;     // magnet pocket in a wall
+      b.rowBack = t + b.slotW / 2; b.rowFront = b.slotW / 2;  // the magnet rests on the floor / on the front plate
+      b.holeR = mD / 2;                                        // through hole for the magnet in a plywood rim strip
+    }
+    const at = (n, L) => { const o = []; for (let i = 0; i < n; i++) o.push(-L / 2 + L * (i + 0.5) / n); return o; };
+    b.magX = { back: at(b.magBack, b.Lx), front: at(b.magFront, b.Lx) };   // along the top and bottom sides
+    b.magY = { back: at(b.magBack, b.Ly), front: at(b.magFront, b.Ly) };   // along the left and right sides
+    b.cableX = b.Lx / 2 - rimW - 10;                                         // cable slot in the bottom side of the tray
+    const bo = t + c + rimW + b.btnD / 2 + 2;
+    b.btn = { x: W / 2 - bo, y: H / 2 - bo, r: b.btnD / 2 };
+    b.keys = [-1, 1].map(s => ({ x: s * b.Lx / 4, y: -b.Ly / 2 + rimW + 16 }));
+    b.postLen = Math.max(0, D - b.h - 1.5);
+    if (!scr) b.pocketD = Math.min(b.pocketD, Math.max(0.6, t - 0.6));
+    return b;
+  };
+  C.boxWalls = function (b) {
+    const { W, H, t } = b, L = Math.max(1, H - 2 * t);
+    return [
+      { name: 'top', len: W, q: (u) => [-W / 2 + u, -H / 2], endExtra: t, side: 'x', u0: W / 2 },
+      { name: 'bottom', len: W, q: (u) => [-W / 2 + u, H / 2], endExtra: t, side: 'x', u0: W / 2 },
+      { name: 'left', len: L, q: (u) => [-W / 2, -H / 2 + t + u], endExtra: 0, side: 'y', u0: H / 2 - t },
+      { name: 'right', len: L, q: (u) => [W / 2, -H / 2 + t + u], endExtra: 0, side: 'y', u0: H / 2 - t }
+    ];
+  };
+  /* does the ray from the LED to wall point (qx, qy, z) pass through the switch behind the front plate? */
+  function hitsButton(b, qx, qy, z) {
+    const z0 = b.D - b.btnDepth;
+    if (b.h <= z0) return false;
+    const s1 = Math.min(1, (b.h - z0) / (b.h - z));
+    const r = b.btn.r + 2, x0 = b.btn.x - r, x1 = b.btn.x + r, y0 = b.btn.y - r, y1 = b.btn.y + r;
+    let lo = 0, hi = s1;
+    for (const [d, a, c] of [[qx, x0, x1], [qy, y0, y1]]) {
+      if (Math.abs(d) < 1e-12) { if (0 < a || 0 > c) return false; continue; }
+      let ta = a / d, tb = c / d; if (ta > tb) { const tt = ta; ta = tb; tb = tt; }
+      lo = Math.max(lo, ta); hi = Math.min(hi, tb); if (lo > hi) return false;
+    }
+    return true;
+  }
+  C.processBox = function (p) {
+    const b = C.boxGeom(p);
+    const L = C.blur(p.lum, p.iw, p.ih, p.blurPx | 0);
+    const imgH = p.imgW * p.ih / p.iw, sx = p.iw / p.imgW, sy = p.ih / imgH;
+    const sample = (X, Y) => {
+      const fx = (X + p.imgW / 2) * sx - 0.5, fy = (Y + imgH / 2) * sy - 0.5;
+      if (fx < 0 || fy < 0 || fx > p.iw - 1 || fy > p.ih - 1) return -1;
+      const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(p.iw - 1, x0 + 1), y1 = Math.min(p.ih - 1, y0 + 1);
+      const ax = fx - x0, ay = fy - y0;
+      return (L[y0 * p.iw + x0] * (1 - ax) + L[y0 * p.iw + x1] * ax) * (1 - ay) + (L[y1 * p.iw + x0] * (1 - ax) + L[y1 * p.iw + x1] * ax) * ay;
+    };
+    const walls = [];
+    for (const w of C.boxWalls(b)) {
+      const gw = Math.max(4, Math.round(w.len / p.res)), gh = Math.max(4, Math.round(p.D / p.res));
+      const cu = w.len / gw, cv = p.D / gh;
+      const m = new Uint8Array(gw * gh).fill(1);
+      for (let gy = 0; gy < gh; gy++) {
+        const z = p.D - (gy + 0.5) * cv;
+        if (z >= b.h * 0.999 || z < b.trayH) continue;      // behind the LED, or behind the tray rim: always dark
+        const s = b.h / (b.h - z);
+        for (let gx = 0; gx < gw; gx++) {
+          const q = w.q((gx + 0.5) * cu);
+          if (hitsButton(b, q[0], q[1], z)) continue;
+          const v = sample(q[0] * s, q[1] * s);
+          if (v < 0) continue;
+          m[gy * gw + gx] = p.light ? (v >= p.threshold ? 1 : 0) : (v < p.threshold ? 1 : 0);
+        }
+      }
+      // magnet pockets on the inner face: two rows, at the tray and at the front rim
+      const pockets = [];
+      const along = w.side === 'x' ? b.magX : b.magY;
+      for (const a of along.back) pockets.push({ u: a + w.u0, v: p.D - b.rowBack, r: b.pocketR });
+      for (const a of along.front) pockets.push({ u: a + w.u0, v: b.rowFront, r: b.pocketR });
+      // the cable leaves through a notch at the wall edge of the bottom wall
+      let notch = null;
+      if (w.name === 'bottom') notch = { u0: b.cableX + w.u0 - b.cableW / 2, u1: b.cableX + w.u0 + b.cableW / 2, v0: p.D - b.cableH, v1: p.D };
+      const carve = notch ? (mm) => {
+        for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+          const u = (gx + 0.5) * cu, v = (gy + 0.5) * cv;
+          if (u > notch.u0 && u < notch.u1 && v > notch.v0) mm[gy * gw + gx] = 0;
+        }
+      } : null;
+      const e = Math.max(2, Math.round(p.edge / cu)), ee = Math.max(2, Math.round((p.edge + w.endExtra) / cu));
+      const r = C.finish(m, gw, gh, { l: ee, r: ee, t: Math.max(2, Math.round(p.edge / cv)), b: e }, Object.assign({}, p, { res: 1, carve }));
+      const loops = r.loops.map(l => { const o = new Array(l.length); for (let i = 0; i < l.length; i += 2) { o[i] = l[i] * cu; o[i + 1] = l[i + 1] * cv; } return o; });
+      let solid = 0; for (let i = 0; i < r.mask.length; i++) solid += r.mask[i];
+      walls.push({ name: w.name, len: w.len, gw, gh, cu, cv, loops, mask: r.mask, bridgeMask: r.bridgeMask, pockets, notch,
+        holes: r.holes, islands: r.islands, bridges: r.bridges, solid: solid / r.mask.length });
+    }
+    const box = { W: p.W, H: p.H, D: p.D, h: b.h, t: p.t, imgW: p.imgW, imgH };
+    for (const k of ['trayH', 'frH', 'mD', 'mT', 'magBack', 'magFront', 'btnD', 'btnDepth', 'ledA', 'fix']) box[k] = b[k];
+    return { box, walls };
+  };
+  /* forward check: is the wall point (X, Y) lit through the cut walls? 1 lit, 0 shadow, -1 under the box */
+  C.boxLit = function (box, walls, X, Y) {
+    const { W, H, D, h, t } = box;
+    const ax = Math.abs(X), ay = Math.abs(Y);
+    if (ax <= W / 2 && ay <= H / 2) return -1;
+    const tx = ax > W / 2 ? (W / 2) / ax : Infinity, ty = ay > H / 2 ? (H / 2) / ay : Infinity;
+    const te = Math.min(tx, ty), z = h * (1 - te), v = D - z;
+    let w, u;
+    if (ty <= tx) { w = walls[Y < 0 ? 0 : 1]; u = te * X + W / 2; }
+    else { w = walls[X < 0 ? 2 : 3]; u = te * Y + H / 2 - t; if (u < 0 || u >= w.len) return 0; }
+    const gx = Math.floor(u / w.cu), gy = Math.floor(v / w.cv);
+    if (gx < 0 || gy < 0 || gx >= w.gw || gy >= w.gh) return 0;
+    return w.mask[gy * w.gw + gx] ? 0 : 1;
+  };
+
+  /* ---------- parts of the box ---------- */
+  /* outline of a shape given by inside(x, y), traced on a fine grid; loops in the same coords as inside() */
+  C.shapeLoops = function (x0, y0, x1, y1, res, inside) {
+    const gw = Math.max(2, Math.ceil((x1 - x0) / res)) + 2, gh = Math.max(2, Math.ceil((y1 - y0) / res)) + 2;
+    const ox = x0 - res, oy = y0 - res, m = new Uint8Array(gw * gh);
+    for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) m[gy * gw + gx] = inside(ox + (gx + 0.5) * res, oy + (gy + 0.5) * res) ? 1 : 0;
+    C.fixDiagonals(m, gw, gh);
+    return C.trace(m, gw, gh).map(l => C.simplify(l, 1.1).map((v, i) => (i % 2 ? oy : ox) + v * res));
+  };
+  const inRect = (x, y, cx, cy, hw, hh) => Math.abs(x - cx) < hw && Math.abs(y - cy) < hh;
+  const inCirc = (x, y, cx, cy, r) => (x - cx) ** 2 + (y - cy) ** 2 < r * r;
+  function circle(cx, cy, r, hole) {
+    const n = Math.max(24, Math.round(r * 6)), c = [];
+    for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; c.push(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+    return (C.area(c) > 0) === hole ? c : rev(c);
+  }
+  function rev(l) { const o = []; for (let i = l.length - 2; i >= 0; i -= 2) o.push(l[i], l[i + 1]); return o; }
+  C.rev = rev;
+  /* rim inside the walls (centred at 0): ring of width rimW with magnet slots open on the outer face, plus optional through slots */
+  function rimInside(b, mags, through) {
+    const hx = b.Lx / 2, hy = b.Ly / 2, sw = b.slotW / 2, sd = b.slotD;
+    return (x, y) => {
+      if (Math.abs(x) >= hx || Math.abs(y) >= hy) return false;
+      if (Math.abs(x) < hx - b.rimW && Math.abs(y) < hy - b.rimW) return false;
+      for (const mx of mags.x) if (Math.abs(x - mx) < sw && (y < -hy + sd || y > hy - sd)) return false;
+      for (const my of mags.y) if (Math.abs(y - my) < sw && (x < -hx + sd || x > hx - sd)) return false;
+      for (const s of through) if (s(x, y)) return false;
+      return true;
+    };
+  }
+  C.boxParts = function (box, walls) {
+    const b = C.boxGeom(box), res = 0.2, { W, H, D, t } = b, hx = b.Lx / 2, hy = b.Ly / 2;
+    const P = {};
+    // front unit
+    const btnHole = (x, y) => inCirc(x, y, b.btn.x, b.btn.y, b.btn.r);
+    P.frontPlate = C.shapeLoops(-W / 2, -H / 2, W / 2, H / 2, res, (x, y) => Math.abs(x) < W / 2 && Math.abs(y) < H / 2 && !btnHole(x, y));
+    P.frontRim = C.shapeLoops(-hx, -hy, hx, hy, res, rimInside(b, { x: b.magX.front, y: b.magY.front }, []));
+    const pa = b.postA / 2, pi = b.postIn / 2;
+    P.post = C.shapeLoops(-pa, -pa, pa, pa, res, (x, y) => Math.abs(x) < pa && Math.abs(y) < pa && !(Math.abs(x) < pi && Math.abs(y) < pi));
+    // back tray
+    const key = (x, y) => b.keys.some(k => inCirc(x, y, k.x, k.y, 4.1) || inRect(x, y, k.x, k.y - 4, 2.1, 4) || inCirc(x, y, k.x, k.y - 8, 2.1));
+    // the middle of the floor is never seen, so it is left open: less plastic, and the screws are easy to reach
+    const win = (x, y) => x > -hx + b.rimW + 10 && x < hx - b.rimW - 10 && y > -hy + b.rimW + 28 && y < hy - b.rimW - 10;
+    P.trayFloor = C.shapeLoops(-hx, -hy, hx, hy, res, (x, y) => Math.abs(x) < hx && Math.abs(y) < hy && !key(x, y) && !win(x, y));
+    const cable = (x, y) => Math.abs(x - b.cableX) < b.cableW / 2 && y > 0;
+    P.trayRim = C.shapeLoops(-hx, -hy, hx, hy, res, rimInside(b, { x: b.magX.back, y: b.magY.back }, [cable]));
+    // walls: profile, profile with pocket holes
+    P.walls = walls.map(w => ({ name: w.name, len: w.len, loops: w.loops, pocketLoops: w.loops.concat(w.pockets.map(q => circle(q.u, q.v, q.r, true))) }));
+    return { b, P };
+  };
+  function vol(loops, th) { let a = 0; for (const l of loops) a -= C.area(l); return a * th; }
+  function perim(loops) { let s = 0; for (const l of loops) { const n = l.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; s += Math.hypot(l[2 * j] - l[2 * i], l[2 * j + 1] - l[2 * i + 1]); } } return s; }
+  /* the 3D-printed parts, each as a list of bodies {loops, th, z0, map} */
+  C.boxPrint = function (box, walls, parts) {
+    const { b, P } = parts || C.boxParts(box, walls), t = b.t;
+    const front = [
+      { loops: P.frontPlate, th: t, z0: 0 },
+      { loops: P.frontRim, th: b.frH, z0: t },
+      { loops: P.post, th: b.postLen, z0: t }
+    ].filter(x => x.th > 0.01).map(x => Object.assign(x, { map: (X, Y, z) => [X, Y, x.z0 + z] }));
+    const back = [
+      { loops: P.trayFloor, th: t, z0: 0 },
+      { loops: P.trayRim, th: b.trayH - t, z0: t }
+    ].map(x => Object.assign(x, { map: (X, Y, z) => [X, -Y, x.z0 + z] }));
+    // X right, Y down, Z out of the wall is a left-handed frame, so every print placement includes one mirror
+    const flip = { top: -1, bottom: 1, left: 1, right: -1 };
+    const wl = P.walls.map(w => {
+      const s = flip[w.name], pd = b.pocketD;
+      return { name: w.name, bodies: [
+        { loops: w.loops, th: t - pd, z0: 0, map: (u, v, z) => [u, s * v, z] },
+        { loops: w.pocketLoops, th: pd, z0: t - pd, map: (u, v, z) => [u, s * v, t - pd + z] }
+      ].filter(x => x.th > 0.01) };
+    });
+    return { b, front, back, walls: wl };
+  };
+  C.bodiesMesh = function (bodies, earcut) {
+    const parts = bodies.map(x => C.buildMesh(x.loops, { W: 1e9, H: 1e9, t: x.th, map: x.map }, earcut));
+    const n = parts.reduce((s, a) => s + a.length, 0), out = new Float32Array(n); let k = 0;
+    for (const a of parts) { out.set(a, k); k += a.length; }
+    return out;
+  };
+  /* everything worth knowing for the parts list: plastic volume, laser cut length, plywood used */
+  C.boxNumbers = function (box, walls) {
+    const parts = C.boxParts(box, walls), pr = C.boxPrint(box, walls, parts), net = C.boxNet(box, walls, Math.max(3, box.t + 1), parts);
+    const sum = bs => bs.reduce((s, x) => s + vol(x.loops, x.th), 0);
+    const v = { front: sum(pr.front), back: sum(pr.back), walls: pr.walls.reduce((s, w) => s + sum(w.bodies), 0) };
+    let plyArea = 0; for (const pc of net.pieces) plyArea += pc.w * pc.h;
+    return { b: parts.b, volume: v, cut: perim(net.loops), plyArea, netW: net.W, netH: net.H };
+  };
+  /* unfolded box for the laser, seen from the front: front plate in the middle, each wall folded out with its outer face up;
+     tray floor, rim strips and post rings packed below. Plywood parts are flat, so magnets sit in through holes. */
+  C.boxNet = function (box, walls, gap, parts) {
+    const { b, P } = parts || C.boxParts(box, walls), { W, H, t } = b, g = gap == null ? 3 : gap;
+    const tf = {
+      top: (u, v) => [-W / 2 + u, -H / 2 - g - v], bottom: (u, v) => [-W / 2 + u, H / 2 + g + v],
+      left: (u, v) => [-W / 2 - g - v, -H / 2 + t + u], right: (u, v) => [W / 2 + g + v, -H / 2 + t + u]
+    };
+    const flipped = { top: true, bottom: false, left: false, right: true };
+    const loops = P.frontPlate.map(l => l.slice());
+    const pieces = [{ w: W, h: H }];
+    for (const w of P.walls) {
+      pieces.push({ w: w.len, h: b.D });
+      for (const l of w.pocketLoops) {
+        let o = [];
+        for (let i = 0; i < l.length; i += 2) o.push(...tf[w.name](l[i], l[i + 1]));
+        if (flipped[w.name]) o = rev(o);
+        loops.push(o);
+      }
+    }
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const l of loops) for (let i = 0; i < l.length; i += 2) { x0 = Math.min(x0, l[i]); x1 = Math.max(x1, l[i]); y0 = Math.min(y0, l[i + 1]); y1 = Math.max(y1, l[i + 1]); }
+    // small parts, each as loops in its own box [0..w] x [0..h]
+    const res = 0.2, extra = [];
+    const strip = (len, hgt, mags, magY, notch) => C.shapeLoops(0, 0, len, hgt, res, (x, y) => {
+      if (x <= 0 || y <= 0 || x >= len || y >= hgt) return false;
+      for (const m of mags) if (inCirc(x, y, m, magY, b.holeR)) return false;
+      if (notch && Math.abs(x - notch) < b.cableW / 2 && y > hgt - b.cableH) return false;
+      return true;
+    });
+    const shift = (ls, dx, dy) => ls.map(l => l.map((v, i) => v + (i % 2 ? dy : dx)));
+    extra.push({ w: b.Lx, h: b.Ly, loops: shift(P.trayFloor, b.Lx / 2, b.Ly / 2) });
+    // tray rim strips: the floor edge is at y = hgt; magnets sit just above the floor
+    const bh = b.trayH - t, fh = b.frH, LyIn = b.Ly - 2 * t;
+    const mb = b.rowBack - t, mf = b.rowFront, offX = a => a + b.Lx / 2, offY = a => a + LyIn / 2;
+    extra.push({ w: b.Lx, h: bh, loops: strip(b.Lx, bh, b.magX.back.map(offX), bh - mb, 0) });
+    extra.push({ w: b.Lx, h: bh, loops: strip(b.Lx, bh, b.magX.back.map(offX), bh - mb, b.cableX + b.Lx / 2) });
+    for (let i = 0; i < 2; i++) extra.push({ w: LyIn, h: bh, loops: strip(LyIn, bh, b.magY.back.map(offY), bh - mb, 0) });
+    for (let i = 0; i < 2; i++) extra.push({ w: b.Lx, h: fh, loops: strip(b.Lx, fh, b.magX.front.map(offX), fh - mf, 0) });
+    for (let i = 0; i < 2; i++) extra.push({ w: LyIn, h: fh, loops: strip(LyIn, fh, b.magY.front.map(offY), fh - mf, 0) });
+    const rings = Math.ceil(b.postLen / t - 0.01);
+    for (let i = 0; i < rings; i++) extra.push({ w: b.postA, h: b.postA, loops: shift(P.post, b.postA / 2, b.postA / 2) });
+    // shelf packing below the unfolded box
+    const maxW = Math.max(x1 - x0, 300);
+    let cx = x0, cy = y1 + g * 2, rowH = 0;
+    for (const e of extra) {
+      if (cx + e.w > x0 + maxW && cx > x0) { cx = x0; cy += rowH + g; rowH = 0; }
+      for (const l of shift(e.loops, cx, cy)) loops.push(l);
+      pieces.push({ w: e.w, h: e.h });
+      cx += e.w + g; rowH = Math.max(rowH, e.h);
+    }
+    const m = 2;
+    x0 = Infinity; y0 = Infinity; x1 = -Infinity; y1 = -Infinity;
+    for (const l of loops) for (let i = 0; i < l.length; i += 2) { x0 = Math.min(x0, l[i]); x1 = Math.max(x1, l[i]); y0 = Math.min(y0, l[i + 1]); y1 = Math.max(y1, l[i + 1]); }
+    return { loops: loops.map(l => l.map((v, i) => v - (i % 2 ? y0 : x0) + m)), W: x1 - x0 + 2 * m, H: y1 - y0 + 2 * m, tf, ox: m - x0, oy: m - y0, pieces };
+  };
+  /* the printed parts as separate STL files */
+  C.boxSTLs = function (box, walls, earcut, base) {
+    const pr = C.boxPrint(box, walls), files = [];
+    const add = (name, bodies) => { const tri = C.bodiesMesh(bodies, earcut); files.push({ name: `${base}-${name}.stl`, data: new Uint8Array(C.toSTL(tri)), tris: tri.length / 12 }); };
+    add('1-front', pr.front); add('2-back', pr.back);
+    const rus = { top: '3-wall-top', bottom: '4-wall-bottom', left: '5-wall-left', right: '6-wall-right' };
+    for (const w of pr.walls) add(rus[w.name], w.bodies);
+    return files;
+  };
+
+  /* ---------- 3D ---------- */
+  function subdivide(P, tris, s, next) {
+    const s2 = s * s, cache = new Map(), out = [];
+    const len2 = (a, b) => (P[2 * a] - P[2 * b]) ** 2; // only x matters for the cylinder bend
+    const pk = (x, y) => Math.round(x * 1e5) + ':' + Math.round(y * 1e5);
+    const at = new Map();
+    for (let i = 0; i < P.length / 2; i++) at.set(pk(P[2 * i], P[2 * i + 1]), i);
+    const mid = (a, b) => {
+      const k = a < b ? a * 4194304 + b : b * 4194304 + a;
+      let v = cache.get(k);
+      if (v === undefined) {
+        const x = (P[2 * a] + P[2 * b]) / 2, y = (P[2 * a + 1] + P[2 * b + 1]) / 2, key = pk(x, y);
+        v = at.get(key);
+        if (v === undefined) {
+          v = P.length / 2; P.push(x, y); at.set(key, v);
+          if (next[a] === b) { next[a] = v; next[v] = b; } else if (next[b] === a) { next[b] = v; next[v] = a; }
+        }
+        cache.set(k, v);
+      }
+      return v;
+    };
+    // longest-edge bisection on x-extent; every edge with dx > s is halved at its cached midpoint, so neighbours stay conforming
+    const st = [];
+    for (let i = 0; i < tris.length; i += 3) st.push(tris[i], tris[i + 1], tris[i + 2]);
+    while (st.length) {
+      let c = st.pop(), b = st.pop(), a = st.pop();
+      const ab = len2(a, b), bc = len2(b, c), ca = len2(c, a);
+      const m = Math.max(ab, bc, ca);
+      if (a === b || b === c || c === a) continue; // collapsed on a vertex that already sat on the split edge
+      if (m <= s2) { out.push(a, b, c); continue; }
+      if (bc === m) { const t = a; a = b; b = c; c = t; } else if (ca === m) { const t = c; c = b; b = a; a = t; }
+      const x = mid(a, b);
+      st.push(a, x, c, x, b, c);
+    }
+    return out;
+  }
+
+  /* opts: {W, H, t, cyl:bool}; returns Float32Array of 9 floats per triangle */
+  C.buildMesh = function (loops, opts, earcut) {
+    const { W, H, t, cyl } = opts;
+    const R = W / (2 * Math.PI);
+    const F = opts.map ? opts.map : cyl && !opts.debugFlat
+      ? (x, y, z) => { const a = Math.abs(x - W) < 1e-9 ? 0 : -2 * Math.PI * x / W, r = R + z; return [r * Math.cos(a), r * Math.sin(a), H - y]; }
+      : (x, y, z) => [x, H - y, z];
+    const seg = cyl ? Math.max(0.8, Math.min(3, Math.sqrt(8 * R * 0.02))) : 0;
+    // a tiny fixed jitter breaks exact collinearity, so the triangulation has no zero-area triangles
+    let seed = 12345;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff - 0.5; };
+    const rings = loops.map(l => {
+      const q = C.dropCollinear(l).slice();
+      for (let i = 0; i < q.length; i += 2) {
+        const x = q[i], y = q[i + 1];
+        if (x === 0 || y === 0 || Math.abs(x - W) < 1e-9 || Math.abs(y - H) < 1e-9) continue;
+        q[i] += rnd() * 2e-4; q[i + 1] += rnd() * 2e-4;
+      }
+      return q;
+    });
+    const tri = [];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    function emit(A, B, Cc, want) {
+      const u = sub(B, A), v = sub(Cc, A);
+      let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0) { const tmp = B; B = Cc; Cc = tmp; n = [-n[0], -n[1], -n[2]]; }
+      const l = Math.hypot(n[0], n[1], n[2]) || 1;
+      tri.push(n[0] / l, n[1] / l, n[2] / l, A[0], A[1], A[2], B[0], B[1], B[2], Cc[0], Cc[1], Cc[2]);
+    }
+    function put(A, B, Cc) {
+      const u = sub(B, A), v = sub(Cc, A);
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const l = Math.hypot(n[0], n[1], n[2]) || 1;
+      tri.push(n[0] / l, n[1] / l, n[2] / l, A[0], A[1], A[2], B[0], B[1], B[2], Cc[0], Cc[1], Cc[2]);
+    }
+    const outers = [], holes = [];
+    rings.forEach(r => (C.area(r) < 0 ? outers : holes).push(r));
+    const inside = (px, py, r) => {
+      let c = false; const n = r.length / 2;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const xi = r[2 * i], yi = r[2 * i + 1], xj = r[2 * j], yj = r[2 * j + 1];
+        if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c;
+      }
+      return c;
+    };
+    const groups = outers.map(o => ({ o, h: [], a: -C.area(o) }));
+    for (const hr of holes) {
+      let best = null;
+      for (const g of groups) if ((!best || g.a < best.a) && inside(hr[0] + 1e-7, hr[1] + 1e-7, g.o)) best = g;
+      (best || groups[0]).h.push(hr);
+    }
+    const eps = 1e-3, tol = 1e-6;
+    for (const g of groups) {
+      const P = Array.from(g.o), hi = [], next = [];
+      const ring = (start, n) => { for (let i = 0; i < n; i++) next[start + i] = start + (i + 1) % n; };
+      ring(0, g.o.length / 2);
+      for (const hr of g.h) { hi.push(P.length / 2); ring(P.length / 2, hr.length / 2); for (const v of hr) P.push(v); }
+      let T = earcut(P, hi, 2);
+      if (cyl) T = subdivide(P, T, seg, next);
+      const edges = new Map();
+      // earcut keeps one winding for all triangles; find the flip per face once, from the biggest triangle
+      let big = 0, bigA = -1;
+      for (let i = 0; i < T.length; i += 3) {
+        const a = T[i], b = T[i + 1], c = T[i + 2];
+        const ar = Math.abs((P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * c] - P[2 * a]) * (P[2 * b + 1] - P[2 * a + 1]));
+        if (ar > bigA) { bigA = ar; big = i; }
+      }
+      const flip = [t, 0].map(z => {
+        const a = T[big], b = T[big + 1], c = T[big + 2];
+        const A = F(P[2 * a], P[2 * a + 1], z), B = F(P[2 * b], P[2 * b + 1], z), Cc = F(P[2 * c], P[2 * c + 1], z);
+        const cx = (P[2 * a] + P[2 * b] + P[2 * c]) / 3, cy = (P[2 * a + 1] + P[2 * b + 1] + P[2 * c + 1]) / 3;
+        const want = sub(F(cx, cy, z === t ? z + eps : z - eps), F(cx, cy, z));
+        const u = sub(B, A), v = sub(Cc, A);
+        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        return n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0;
+      });
+      for (let i = 0; i < T.length; i += 3) {
+        const a = T[i], b = T[i + 1], c = T[i + 2];
+        [t, 0].forEach((z, k) => {
+          const A = F(P[2 * a], P[2 * a + 1], z), B = F(P[2 * b], P[2 * b + 1], z), Cc = F(P[2 * c], P[2 * c + 1], z);
+          if (flip[k]) put(A, Cc, B); else put(A, B, Cc);
+        });
+        for (const [u, v, w] of [[a, b, c], [b, c, a], [c, a, b]]) {
+          const k = u < v ? u * 4194304 + v : v * 4194304 + u;
+          const e = edges.get(k);
+          if (e) e.n++; else edges.set(k, { n: 1, u, v, w });
+        }
+      }
+      for (const e of edges.values()) {
+        if (e.n !== 1) continue;
+        let u = e.u, v = e.v;
+        if (next[u] !== v) { if (next[v] === u) { u = e.v; v = e.u; } else continue; }
+        const px = P[2 * u], py = P[2 * u + 1], qx = P[2 * v], qy = P[2 * v + 1];
+        if (cyl && ((Math.abs(px) < tol && Math.abs(qx) < tol) || (Math.abs(px - W) < tol && Math.abs(qx - W) < tol))) continue;
+        const dx = qx - px, dy = qy - py, l = Math.hypot(dx, dy) || 1;
+        const nx = -dy / l, ny = dx / l; // solid is on the left (y down), so outward is the right
+        const mx = (px + qx) / 2, my = (py + qy) / 2;
+        const want = sub(F(mx + nx * eps, my + ny * eps, t / 2), F(mx, my, t / 2));
+        const p0 = F(px, py, 0), q0 = F(qx, qy, 0), q1 = F(qx, qy, t), p1 = F(px, py, t);
+        emit(p0, q0, q1, want); emit(p0, q1, p1, want);
+      }
+    }
+    return new Float32Array(tri);
+  };
+
+  C.toSTL = function (tri) {
+    const n = tri.length / 12, buf = new ArrayBuffer(84 + n * 50), dv = new DataView(buf);
+    const head = 'Shadow lamp panel, units mm';
+    for (let i = 0; i < head.length; i++) dv.setUint8(i, head.charCodeAt(i));
+    dv.setUint32(80, n, true);
+    let o = 84;
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < 12; k++) { dv.setFloat32(o, tri[i * 12 + k], true); o += 4; }
+      dv.setUint16(o, 0, true); o += 2;
+    }
+    return buf;
+  };
+
+  /* ---------- 2D files ---------- */
+  const f3 = v => (Math.round(v * 1000) / 1000).toString();
+  C.toSVG = function (loops, W, H) {
+    const path = ls => ls.map(l => { let s = 'M' + f3(l[0]) + ' ' + f3(l[1]); for (let i = 2; i < l.length; i += 2) s += 'L' + f3(l[i]) + ' ' + f3(l[i + 1]); return s + 'Z'; }).join('');
+    const inner = loops.filter(l => C.area(l) > 0), outer = loops.filter(l => C.area(l) <= 0);
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${f3(W)}mm" height="${f3(H)}mm" viewBox="0 0 ${f3(W)} ${f3(H)}">\n` +
+      `<!-- Shadow lamp cut file. Units: mm. Red hairline = cut. Inner contours first, outer last. -->\n` +
+      `<path id="inner" d="${path(inner)}" fill="none" stroke="#ff0000" stroke-width="0.05"/>\n` +
+      `<path id="outer" d="${path(outer)}" fill="none" stroke="#ff0000" stroke-width="0.05"/>\n</svg>\n`;
+  };
+  C.toDXF = function (loops, W, H) {
+    const o = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '9', '$MEASUREMENT', '70', '1',
+      '9', '$EXTMIN', '10', '0', '20', '0', '30', '0', '9', '$EXTMAX', '10', f3(W), '20', f3(H), '30', '0', '0', 'ENDSEC',
+      '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', '1', '0', 'LAYER', '2', 'CUT', '70', '0', '62', '1', '6', 'CONTINUOUS', '0', 'ENDTAB', '0', 'ENDSEC',
+      '0', 'SECTION', '2', 'ENTITIES'];
+    const ordered = loops.filter(l => C.area(l) > 0).concat(loops.filter(l => C.area(l) <= 0));
+    for (const l of ordered) {
+      o.push('0', 'POLYLINE', '8', 'CUT', '66', '1', '70', '1', '10', '0', '20', '0', '30', '0');
+      for (let i = 0; i < l.length; i += 2) o.push('0', 'VERTEX', '8', 'CUT', '10', f3(l[i]), '20', f3(H - l[i + 1]), '30', '0');
+      o.push('0', 'SEQEND', '8', 'CUT');
+    }
+    o.push('0', 'ENDSEC', '0', 'EOF');
+    return o.join('\r\n') + '\r\n';
+  };
+
+  let crcT = null;
+  function crc32(u8) {
+    if (!crcT) { crcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; } }
+    let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  /* files: [{name, data: Uint8Array}] -> Uint8Array (stored, no compression) */
+  C.zip = function (files) {
+    const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), d = f.data, crc = crc32(d);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true);
+      h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), name, d);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true);
+      c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), name);
+      off += 30 + name.length + d.length;
+    }
+    const cdSize = central.reduce((s, p) => s + p.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+    const all = parts.concat(central, [new Uint8Array(e.buffer)]);
+    const out = new Uint8Array(all.reduce((s, p) => s + p.length, 0)); let k = 0;
+    for (const p of all) { out.set(p, k); k += p.length; }
+    return out;
+  };
+
+  /* last: {loops, W, H}; m: {kind: 'stl'|'svg'|'dxf'|'zip', t, cyl, base} */
+  C.exportFile = function (last, m, earcut) {
+    if (last.box) {
+      if (m.kind === 'stl') {
+        const files = C.boxSTLs(last.box, last.walls, earcut, m.base);
+        return { data: C.zip(files.map(f => ({ name: f.name, data: f.data }))).buffer, tris: files.reduce((a, f) => a + f.tris, 0), files: files.map(f => f.name) };
+      }
+      const net = C.boxNet(last.box, last.walls, Math.max(3, last.box.t + 1));
+      last = { loops: net.loops, W: net.W, H: net.H };
+    }
+    if (m.kind === 'stl') {
+      const tri = C.buildMesh(last.loops, { W: last.W, H: last.H, t: m.t, cyl: m.cyl }, earcut);
+      return { data: C.toSTL(tri), tris: tri.length / 12 };
+    }
+    if (m.kind === 'svg') return { data: C.toSVG(last.loops, last.W, last.H) };
+    if (m.kind === 'dxf') return { data: C.toDXF(last.loops, last.W, last.H) };
+    const enc = new TextEncoder();
+    return { data: C.zip([
+      { name: m.base + '.dxf', data: enc.encode(C.toDXF(last.loops, last.W, last.H)) },
+      { name: m.base + '.svg', data: enc.encode(C.toSVG(last.loops, last.W, last.H)) }]).buffer };
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = C;
+  else root.ShadowCore = C;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script type="text/plain" id="src-worker">
+/* Runs the heavy part off the page thread. */
+let last = null;
+self.onmessage = (e) => {
+  const m = e.data;
+  try {
+    if (m.type === 'process') {
+      const r = ShadowCore.process(m.p);
+      last = { loops: r.loops, W: r.W, H: r.H };
+      const loops = r.loops.map(l => Float64Array.from(l));
+      let solid = 0; for (let i = 0; i < r.mask.length; i++) solid += r.mask[i];
+      self.postMessage({ id: m.id, type: 'process', bridgeMask: r.bridgeMask, loops,
+        stats: { bridges: r.bridges, islands: r.islands, holes: r.holes, W: r.W, H: r.H, solid: solid / r.mask.length } },
+        [r.bridgeMask.buffer].concat(loops.map(l => l.buffer)));
+    } else if (m.type === 'processBox') {
+      const r = ShadowCore.processBox(m.p);
+      last = { box: r.box, walls: r.walls };
+      const tr = [], walls = r.walls.map(w => {
+        const loops = w.loops.map(l => Float64Array.from(l));
+        const o = { name: w.name, len: w.len, gw: w.gw, gh: w.gh, cu: w.cu, cv: w.cv, holes: w.holes, islands: w.islands, bridges: w.bridges, solid: w.solid, pockets: w.pockets, notch: w.notch,
+          mask: w.mask.slice(), bridgeMask: w.bridgeMask.slice(), loops };
+        tr.push(o.mask.buffer, o.bridgeMask.buffer, ...loops.map(l => l.buffer));
+        return o;
+      });
+      self.postMessage({ id: m.id, type: 'processBox', box: r.box, walls }, tr);
+    } else if (m.type === 'export') {
+      if (!last) throw new Error('Нет результата');
+      self.postMessage(Object.assign({ id: m.id, type: 'export' }, ShadowCore.exportFile(last, m, self.earcut)));
+    }
+  } catch (err) {
+    self.postMessage({ id: m.id, type: 'error', message: String((err && err.message) || err) });
+  }
+};
+
+</script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const C = window.ShadowCore;
+  const view = $('view'), ctx = view.getContext('2d');
+  let img = null, imgName = 'sample', result = null, tab = 'panel', jobId = 0, busy = 0;
+
+  /* ---------- sample picture (drawn, so nothing loads from outside) ---------- */
+  function makeSample() {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 560;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 900, 560);
+    g.fillStyle = '#000';
+    g.beginPath(); g.moveTo(0, 470);
+    for (let x = 0; x <= 900; x += 30) g.lineTo(x, 455 - 25 * Math.sin(x / 140) - 12 * Math.sin(x / 47));
+    g.lineTo(900, 560); g.lineTo(0, 560); g.closePath(); g.fill();
+    const tree = (x, base, h, w) => {
+      g.fillRect(x - w * 0.06, base - h * 0.15, w * 0.12, h * 0.2);
+      for (let k = 0; k < 4; k++) {
+        const top = base - h + k * h * 0.2, bw = w * (0.45 + k * 0.18);
+        g.beginPath(); g.moveTo(x, top); g.lineTo(x + bw / 2, top + h * 0.34); g.lineTo(x - bw / 2, top + h * 0.34); g.closePath(); g.fill();
+      }
+    };
+    [[70, 470, 260, 130], [180, 455, 330, 150], [300, 448, 210, 110], [640, 455, 280, 140], [760, 460, 360, 170], [860, 470, 230, 120]].forEach(a => tree(...a));
+    // little house with a lit window
+    g.fillRect(420, 380, 130, 80); g.beginPath(); g.moveTo(405, 385); g.lineTo(485, 320); g.lineTo(565, 385); g.closePath(); g.fill();
+    g.fillRect(515, 330, 18, 40);
+    g.fillStyle = '#fff'; g.fillRect(445, 400, 30, 28); g.fillRect(495, 400, 30, 28); g.fillStyle = '#000';
+    // moon
+    g.beginPath(); g.arc(700, 110, 62, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(675, 92, 58, 0, Math.PI * 2); g.fill(); g.fillStyle = '#000';
+    // birds
+    g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#000';
+    [[260, 120, 1], [330, 90, 0.8], [390, 150, 0.9], [470, 105, 0.7]].forEach(([x, y, s]) => {
+      g.beginPath(); g.moveTo(x - 34 * s, y - 6 * s); g.quadraticCurveTo(x - 14 * s, y - 22 * s, x, y);
+      g.quadraticCurveTo(x + 14 * s, y - 22 * s, x + 34 * s, y - 6 * s); g.stroke();
+    });
+    // stars
+    [[90, 70], [140, 180], [560, 60], [840, 220], [600, 210]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); });
+    return c;
+  }
+
+  /* ---------- reading the controls ---------- */
+  const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+  function params() {
+    return {
+      cyl: $('shape').value === 'cyl', box: $('shape').value === 'box', light: $('light').value === '1',
+      width: Math.max(30, Math.min(600, num('width', 150))), diam: Math.max(30, Math.min(300, num('diam', 100))),
+      height: Math.max(30, Math.min(400, num('height', 150))), repeat: Math.max(1, Math.min(8, Math.round(num('repeat', 1)))),
+      frame: Math.max(2, Math.min(40, num('frame', 8))), thick: Math.max(0.6, Math.min(10, num('thick', 2))),
+      bridge: Math.max(0.6, Math.min(6, num('bridge', 1.6))), feat: Math.max(0, Math.min(3, num('feat', 0.6))),
+      speck: Math.max(0, Math.min(50, num('speck', 2))), smooth: parseInt($('smooth').value, 10) || 0,
+      res: parseFloat($('res').value) || 0.3, threshold: parseInt($('threshold').value, 10), blur: num('blur', 0.3),
+      boxW: Math.max(60, Math.min(400, num('boxW', 150))), boxH: Math.max(60, Math.min(400, num('boxH', 190))),
+      boxD: Math.max(30, Math.min(200, num('boxD', 70))), lampH: num('lampH', 60), imgW: Math.max(150, Math.min(3000, num('imgW', 600))),
+      edge: Math.max(1, Math.min(10, num('edge', 2.5))),
+      trayH: Math.max(8, Math.min(40, num('trayH', 16))), magD: Math.max(4, Math.min(20, num('magD', 10))), magT: Math.max(1, Math.min(5, num('magT', 2))),
+      magBack: Math.max(1, Math.min(4, Math.round(num('magBack', 2)))), magFront: Math.max(1, Math.min(4, Math.round(num('magFront', 1)))),
+      btnD: Math.max(6, Math.min(25, num('btnD', 16))), fix: $('fix').value === 'screw' ? 'screw' : 'mag'
+    };
+  }
+
+  function layout(p, iw0, ih0) {
+    const res = p.res, fc = Math.max(2, Math.round(p.frame / res));
+    if (!p.cyl) {
+      const gw = Math.round(p.width / res), iw = Math.max(8, gw - 2 * fc);
+      const ih = Math.max(8, Math.round(iw * ih0 / iw0));
+      return { gw, gh: ih + 2 * fc, iw, ih, frame: { l: fc, r: fc, t: fc, b: fc }, tiles: [{ x: fc, y: fc }] };
+    }
+    const gw = Math.round(Math.PI * p.diam / res), gh = Math.round(p.height / res);
+    const sc = Math.max(2, Math.round(p.frame / 2 / res));
+    const tw = Math.floor((gw - 2 * sc) / p.repeat), avail = Math.max(8, gh - 2 * fc);
+    const s = Math.min(tw / iw0, avail / ih0);
+    const iw = Math.max(8, Math.floor(iw0 * s)), ih = Math.max(8, Math.floor(ih0 * s));
+    const tiles = [];
+    for (let k = 0; k < p.repeat; k++) tiles.push({ x: sc + k * tw + ((tw - iw) >> 1), y: fc + ((avail - ih) >> 1) });
+    return { gw, gh, iw, ih, frame: { l: sc, r: sc, t: fc, b: fc }, tiles };
+  }
+
+  function lumFor(iw, ih) {
+    const c = document.createElement('canvas'); c.width = iw; c.height = ih;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#fff'; g.fillRect(0, 0, iw, ih);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, iw, ih);
+    return C.luminance(g.getImageData(0, 0, iw, ih).data, iw * ih);
+  }
+
+  /* ---------- worker, with a fallback to this thread ---------- */
+  let worker = null; const waiting = new Map();
+  try {
+    worker = new Worker(URL.createObjectURL(new Blob([['src-earcut', 'src-core', 'src-worker'].map(id => document.getElementById(id).textContent).join('\n')], { type: 'text/javascript' })));
+    worker.onmessage = (e) => { const w = waiting.get(e.data.id); if (w) { waiting.delete(e.data.id); e.data.type === 'error' ? w.reject(new Error(e.data.message)) : w.resolve(e.data); } };
+    worker.onerror = () => { worker = null; waiting.forEach(w => w.reject(new Error('worker'))); waiting.clear(); };
+  } catch (e) { worker = null; }
+  let localLast = null;
+  function job(msg, transfer) {
+    msg.id = ++jobId;
+    if (worker) return new Promise((resolve, reject) => { waiting.set(msg.id, { resolve, reject }); worker.postMessage(msg, transfer || []); })
+      .catch(err => { if (worker) throw err; return local(msg); });
+    return Promise.resolve().then(() => local(msg));
+  }
+  function local(msg) {
+    if (msg.type === 'processBox') {
+      const r = C.processBox(msg.p); localLast = { box: r.box, walls: r.walls };
+      return { id: msg.id, box: r.box, walls: r.walls };
+    }
+    if (msg.type === 'process') {
+      const r = C.process(msg.p); localLast = { loops: r.loops, W: r.W, H: r.H };
+      let solid = 0; for (let i = 0; i < r.mask.length; i++) solid += r.mask[i];
+      return { id: msg.id, bridgeMask: r.bridgeMask, loops: r.loops, stats: { bridges: r.bridges, islands: r.islands, holes: r.holes, W: r.W, H: r.H, solid: solid / r.mask.length } };
+    }
+    return Object.assign({ id: msg.id }, C.exportFile(localLast, msg, window.earcut));
+  }
+
+  /* ---------- processing ---------- */
+  let timer = 0, latest = 0;
+  function schedule(delay) { clearTimeout(timer); timer = setTimeout(run, delay == null ? 220 : delay); }
+  async function run() {
+    if (!img) return;
+    const p = params();
+    $('thrOut').textContent = p.threshold; $('blurOut').textContent = p.blur.toFixed(1);
+    if (p.box) return runBox(p);
+    const L = layout(p, img.naturalWidth || img.width, img.naturalHeight || img.height);
+    const lum = lumFor(L.iw, L.ih);
+    const job0 = {
+      gw: L.gw, gh: L.gh, res: p.res, frame: L.frame, tiles: L.tiles, iw: L.iw, ih: L.ih, lum,
+      threshold: p.threshold, light: p.light, blurCells: Math.round(p.blur / p.res),
+      featCells: Math.round(p.feat / (2 * p.res)), minSolidCells: Math.round(p.speck / (p.res * p.res)),
+      minHoleCells: Math.round(p.speck / (p.res * p.res)), bridgeCells: p.bridge / p.res, tolCells: 0.45, smooth: p.smooth
+    };
+    const my = ++latest; setBusy(1);
+    try {
+      const r = await job({ type: 'process', p: job0 }, [lum.buffer]);
+      if (my !== latest) return;
+      result = Object.assign(r, { L, p });
+      draw(); stats();
+    } catch (err) {
+      if (my === latest) $('stats').innerHTML = '<span class="warn">Не получилось посчитать: ' + esc(err.message) + '</span>';
+    } finally { setBusy(-1); }
+  }
+  async function runBox(p) {
+    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+    const iw = Math.max(64, Math.min(2000, Math.round(p.imgW / p.res))), ih = Math.max(16, Math.round(iw * h0 / w0));
+    const lum = lumFor(iw, ih);
+    const geo = boxGeo(p), h = geo.h;
+    const job0 = {
+      W: p.boxW, H: p.boxH, D: p.boxD, h, t: p.thick, res: p.res, imgW: p.imgW, iw, ih, lum,
+      trayH: p.trayH, mD: p.magD, mT: p.magT, magBack: p.magBack, magFront: p.magFront, btnD: p.btnD, fix: p.fix,
+      threshold: p.threshold, light: p.light, blurPx: Math.round(p.blur * iw / p.imgW), edge: p.edge,
+      featCells: Math.round(p.feat / (2 * p.res)), minSolidCells: Math.round(p.speck / (p.res * p.res)),
+      minHoleCells: Math.round(p.speck / (p.res * p.res)), bridgeCells: p.bridge / p.res, tolCells: 0.45, smooth: p.smooth
+    };
+    const my = ++latest; setBusy(1);
+    try {
+      const r = await job({ type: 'processBox', p: job0 }, [lum.buffer]);
+      if (my !== latest) return;
+      r.walls.forEach(w => { w.loops = w.loops.map(l => Array.from(l)); });
+      const net = C.boxNet(r.box, r.walls, gapFor(r.box));
+      let num = null; try { num = C.boxNumbers(r.box, r.walls); } catch (e) { num = null; }
+      result = { box: r.box, walls: r.walls, net, p, geo, num, lampClamped: Math.abs(h - p.lampH) > 0.05 };
+      renderKit();
+      draw(); stats();
+    } catch (err) {
+      if (my === latest) $('stats').innerHTML = '<span class="warn">Не получилось посчитать: ' + esc(err.message) + '</span>';
+    } finally { setBusy(-1); }
+  }
+  const gapFor = b => Math.max(3, b.t + 1);
+  const boxGeo = p => C.boxGeom({ W: p.boxW, H: p.boxH, D: p.boxD, h: p.lampH, t: p.thick, trayH: p.trayH, mD: p.magD, mT: p.magT,
+    magBack: p.magBack, magFront: p.magFront, btnD: p.btnD, fix: p.fix });
+  function setBusy(d) { busy = Math.max(0, busy + d); $('busy').classList.toggle('on', busy > 0); ['dlStl', 'dlSvg', 'dlZip'].forEach(id => $(id).disabled = busy > 0 || !result); }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function stats() {
+    if (result.box) return statsBox();
+    const s = result.stats, p = result.p;
+    const size = p.cyl ? `цилиндр ⌀${p.diam} × ${fmt(s.H)} мм, развёртка ${fmt(s.W)} мм` : `${fmt(s.W)} × ${fmt(s.H)} мм`;
+    const parts = [`<span><b>${size}</b></span>`, `<span>вырезов: <b>${s.holes}</b></span>`,
+      `<span>островков: <b>${s.islands}</b>, перемычек: <b>${s.bridges}</b></span>`, `<span>материала: <b>${Math.round(s.solid * 100)}%</b></span>`];
+    if (!s.holes) parts.push('<span class="warn">Вырезов нет: сдвиньте порог или смените «тенью/светом».</span>');
+    else if (s.solid < 0.35) parts.push('<span class="warn">Материала мало, панель будет хрупкой.</span>');
+    $('stats').innerHTML = parts.join('');
+  }
+  function statsBox() {
+    const b = result.box, ws = result.walls;
+    const sum = k => ws.reduce((a, w) => a + w[k], 0);
+    const solid = ws.reduce((a, w) => a + w.solid * w.gw * w.gh, 0) / ws.reduce((a, w) => a + w.gw * w.gh, 0);
+    const parts = [`<span><b>короб ${fmt(b.W)} × ${fmt(b.H)} × ${fmt(b.D)} мм</b></span>`, `<span>боковины <b>${b.fix === 'screw' ? 'на саморезах' : 'на магнитах'}</b></span>`, `<span>светодиод в <b>${fmt(b.h)} мм</b> от стены</span>`,
+      `<span>картинка на стене <b>${fmt(b.imgW)} × ${fmt(b.imgH)} мм</b></span>`, `<span>вырезов: <b>${sum('holes')}</b></span>`,
+      `<span>островков: <b>${sum('islands')}</b>, перемычек: <b>${sum('bridges')}</b></span>`, `<span>материала в стенках: <b>${Math.round(solid * 100)}%</b></span>`,
+      `<span>размытие края тени: <b>${fmt(blurAt(b).near)}–${fmt(blurAt(b).far)} мм</b></span>`];
+    const g = result.geo;
+    if (g.hMin > g.hMax) parts.push(`<span class="warn">Короб мелкий: основание (${fmt(g.trayH)} мм) и бортик панели (${fmt(g.frH)} мм) не оставляют места светодиоду. Сделайте глубину от ${Math.ceil(g.trayH + g.frH + 6)} мм.</span>`);
+    else if (result.lampClamped) parts.push(`<span class="warn">Светодиод можно ставить от ${fmt(g.hMin)} до ${fmt(g.hMax)} мм от стены: ниже мешает бортик основания, выше бортик лицевой панели. Поставил ${fmt(b.h)} мм.</span>`);
+    if (g.fix !== 'screw' && g.t < g.mT + 0.8) parts.push(`<span class="warn">Под магниты толщиной ${fmt(g.mT)} мм стенки нужны от ${fmt(g.mT + 1)} мм, иначе магнит будет торчать.</span>`);
+    if (!sum('holes')) parts.push('<span class="warn">Вырезов нет: сдвиньте порог, смените «тенью/светом» или увеличьте картинку на стене.</span>');
+    $('stats').innerHTML = parts.join('');
+  }
+  const fmt = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+  /* penumbra on the wall: an emitter of size a casts a soft edge a*(s-1) wide, s = h/(h-z) is the magnification */
+  function blurAt(b) {
+    const a = num('ledA', 1), sNear = b.h / Math.max(1, b.h - b.trayH);
+    const sFar = Math.max(b.imgW / b.W, b.imgH / b.H);
+    return { near: a * Math.max(0, sNear - 1), far: a * Math.max(0, sFar - 1), sNear, sFar };
+  }
+
+
+  /* ---------- electrics, parts list and cost (box mode) ---------- */
+  const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+  const e12up = r => { for (let d = 1; d < 1e6; d *= 10) for (const e of E12) if (e * d >= r - 1e-9) return e * d; return r; };
+  const money = v => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₸';
+  function ledNumbers() {
+    const I = Math.max(0.02, Math.min(0.35, num('ledI', 100) / 1000)), Vs = 5, Vf = 3.0, Vt = 3.1;
+    const R = e12up((Vs - Vf) / I), Ia = (Vs - Vt) / R, PR = Ia * Ia * R, PL = Vt * Ia;
+    return { I, R, Ia, PR, PL, lm: 115 * PL / 1.05, Rw: PR > 0.2 ? '0,5' : '0,25' };
+  }
+  const KIT = [
+    { k: 'led', name: 'Светодиод 1 Вт, тёплый белый 3000K, угол 140°', sub: 'лучше на алюминиевой «звёздочке» 20 мм, она отводит тепло', price: 70, src: 'megaom.kz: 70 ₸, от 50 шт по 50 ₸', in: 'both' },
+    { k: 'res', name: 'Резистор', sub: '', price: 20, src: 'моя оценка', in: 'both' },
+    { k: 'btn', name: 'Кнопка с фиксацией ⌀16 мм, ON-OFF', sub: 'вставляется в отверстие лицевой панели', price: 300, src: 'satu.kz, DeltaChip: 300 ₸', in: 'both' },
+    { k: 'usb', name: 'Кабель питания USB 5 В', sub: 'с USB-штекером и голыми концами, 1–1,5 м', price: 460, src: 'satu.kz: 443–478 ₸', in: 'both' },
+    { k: 'wire', name: 'Провод 2×0,2 мм², термоусадка, клей', sub: 'на один фонарь', price: 100, src: 'моя оценка', in: 'both' },
+    { k: 'screw', name: 'Саморезы 3,5×30 с дюбелями', sub: '2 шт, на них висит основание', price: 100, src: 'моя оценка', in: 'both' },
+    { k: 'mag', name: 'Магнит неодимовый, диск', sub: '', price: 125, src: 'satu.kz: около 120–128 ₸ за шт', in: 'mag' },
+    { k: 'scr', name: 'Саморез 2,2×9,5 по пластику, полукруглая головка', sub: '', price: 10, src: 'моя оценка: таких мелких на satu.kz не нашёл, саморезы 4,2×16 там по 8–15 ₸', in: 'screw' },
+    { k: 'charger', name: 'Сетевой адаптер USB 5 В', sub: 'если продавать фонарь с блоком питания', price: 1125, src: 'satu.kz: от 1 125 ₸', in: 'opt' },
+    { k: 'pla', name: 'Пластик PLA, цена за кг', sub: '', price: 9000, src: 'satu.kz: 9 000–14 750 ₸ за кг', in: 'print' },
+    { k: 'ply', name: 'Фанера берёзовая, цена за лист 1525×1525', sub: '', price: 2500, src: 'satu.kz: 2 500–5 600 ₸ за лист', in: 'laser' },
+    { k: 'cut', name: 'Лазерная резка, цена за метр реза', sub: '', price: 100, src: 'satu.kz: 65–170 ₸ за метр', in: 'laser' }
+  ];
+  let kitBuilt = false;
+  function buildKit() {
+    const rows = ['<thead><tr><th>Что</th><th>Кол-во</th><th>Цена, ₸</th><th>Сумма</th><th>Где видел цену</th></tr></thead><tbody>'];
+    for (const it of KIT) rows.push(`<tr id="kr_${it.k}"><td>${esc(it.name)}<small id="ks_${it.k}">${esc(it.sub)}</small></td><td class="n" id="kq_${it.k}"></td>` +
+      `<td><input type="number" id="kp_${it.k}" value="${it.price}" min="0" step="1" aria-label="Цена: ${esc(it.name)}"></td><td class="n" id="kt_${it.k}"></td><td><small>${esc(it.src)}</small></td></tr>`);
+    rows.push('</tbody>');
+    $('bom').innerHTML = rows.join('');
+    for (const it of KIT) $('kp_' + it.k).addEventListener('input', renderKit);
+    $('kpChargerOn').addEventListener('change', renderKit);
+    kitBuilt = true;
+  }
+  function renderKit() {
+    if (!result || !result.box) return;
+    if (!kitBuilt) buildKit();
+    const b = result.box, g = result.geo, n = result.num, L = ledNumbers(), bl = blurAt(b);
+    const pts = 4 * (g.magBack + g.magFront), mags = pts * 2, scr = g.fix === 'screw';
+    const vol = n ? (n.volume.front + n.volume.back + n.volume.walls) / 1000 : 0;   // cm3
+    const grams = vol * 1.24, sheet = 1525 * 1525, plyShare = n ? n.plyArea * 1.3 / sheet : 0, cutM = n ? n.cut / 1000 : 0;
+    const qty = { led: 1, res: 1, btn: 1, usb: 1, wire: 1, screw: 1, mag: mags, scr: pts, charger: 1, pla: grams / 1000, ply: plyShare, cut: cutM };
+    const qtxt = { pla: `${Math.round(grams)} г`, ply: `${fmt(plyShare * 100)}% листа`, cut: `${fmt(cutM)} м`, mag: `${mags} шт`, scr: `${pts} шт` };
+    $('ks_res').textContent = `${L.R} Ом, ${L.Rw} Вт`;
+    $('ks_mag').textContent = `только версия на магнитах: ⌀${fmt(g.mD)}×${fmt(g.mT)} мм N35, ${pts} пар, по ${g.magBack + g.magFront} на боковину и столько же в бортиках`;
+    $('ks_scr').textContent = `только дешёвая версия: по ${g.magBack + g.magFront} на боковину, вкручиваются в бортики`;
+    $('ks_pla').textContent = n ? `≈${Math.round(grams)} г, если печатать сплошным; с заполнением 30–40% выйдет меньше` : '';
+    $('ks_ply').textContent = n ? `толщина ${fmt(b.t)} мм, детали ≈${fmt(n.plyArea / 1e6)} м² плюс 30% на обрезки` : '';
+    $('ks_cut').textContent = n ? `весь контур резки развёртки` : '';
+    const charger = $('kpChargerOn').checked, tot = { both: 0, print: 0, laser: 0, mag: 0, screw: 0 };
+    for (const it of KIT) {
+      const p = Math.max(0, parseFloat($('kp_' + it.k).value) || 0), on = it.in !== 'opt' || charger, sum = p * qty[it.k];
+      const mine = it.in !== (scr ? 'mag' : 'screw');
+      $('kq_' + it.k).textContent = qtxt[it.k] || '1';
+      $('kt_' + it.k).textContent = on ? money(sum) : '—';
+      $('kr_' + it.k).style.opacity = on && mine ? '' : '.5';
+      if (on) tot[it.in === 'opt' ? 'both' : it.in] += sum;
+    }
+    const card = (title, v, sub, cur) => `<div${cur ? ' class="cur"' : ''}>${title}<b>${money(v)}</b><small>${sub}</small></div>`;
+    $('costOut').innerHTML = `<h3 class="tot">Съёмные боковины на магнитах</h3><div class="totals">` +
+      card('Печать на 3D-принтере', tot.both + tot.mag + tot.print, 'электрика, магниты, крепёж и пластик', !scr) +
+      card('Лазер по фанере', tot.both + tot.mag + tot.laser, 'электрика, магниты, крепёж, фанера и резка', !scr) + `</div>` +
+      `<h3 class="tot">Дешёвая: боковины на саморезах</h3><div class="totals">` +
+      card('Печать на 3D-принтере', tot.both + tot.screw + tot.print, 'электрика, саморезы, крепёж и пластик', scr) +
+      card('Лазер по фанере', tot.both + tot.screw + tot.laser, 'электрика, саморезы, крепёж, фанера и резка', scr) + `</div>` +
+      `<p class="note">Электрика${charger ? ' с адаптером' : ''} без корпуса: ${money(tot.both)}. Пластик и фанеру я считаю по выбранной сейчас версии, у другой они отличаются на считанные граммы. ` +
+      `Электричество, амортизация принтера и время сборки сюда не входят.</p>`;
+    $('ledCalc').innerHTML = `<ul class="calc">` +
+      `<li>Питание: <b>USB 5 В</b>, хватит любого зарядника на 0,5 А.</li>` +
+      `<li>Светодиод 1 Вт: падение <b>3,0–3,2 В</b>, предел 350 мА.</li>` +
+      `<li>Резистор: (5 − 3,0) / ${fmt(L.I * 1000)} мА → <b>${L.R} Ом</b>, ${L.Rw} Вт (на нём ≈${fmt(L.PR * 1000)} мВт).</li>` +
+      `<li>Ток вышел ≈<b>${Math.round(L.Ia * 1000)} мА</b>, светодиод ≈${fmt(L.PL)} Вт, ≈${Math.round(L.lm)} лм.</li>` +
+      `<li>Резкость: кристалл ${fmt(num('ledA', 1))} мм даёт край тени ≈<b>${fmt(bl.near)} мм</b> у короба и ≈<b>${fmt(bl.far)} мм</b> на краю картинки.</li>` +
+      `<li>Светодиод клеится на торец стойки в ${fmt(b.h)} мм от стены, светом к стене. Угол 140° накрывает всю картинку.</li>` +
+      (L.Ia > 0.16 ? `<li class="warn">При таком токе звёздочка греется, стойку лучше печатать из PETG.</li>` : '') + `</ul>`;
+    $('wiring').innerHTML = wiringSvg(L.R);
+  }
+  function wiringSvg(R) {
+    return `<svg viewBox="0 0 360 150" role="img" aria-label="Схема: USB плюс 5 вольт, кнопка, резистор ${R} Ом, светодиод, минус USB" fill="none" stroke="currentColor" stroke-width="2" font-family="Manrope,sans-serif" font-size="12">
+<rect x="6" y="40" width="54" height="70" rx="8"/><text x="33" y="80" text-anchor="middle" fill="currentColor" stroke="none">USB</text>
+<text x="66" y="44" fill="currentColor" stroke="none">+5 В</text><text x="66" y="128" fill="currentColor" stroke="none">GND</text>
+<path d="M60 52H110M134 40l-24 12M134 52H170M210 52H322V92M60 120H322V112"/>
+<circle cx="110" cy="52" r="3" fill="currentColor"/><circle cx="134" cy="52" r="3" fill="currentColor"/>
+<text x="122" y="28" text-anchor="middle" fill="currentColor" stroke="none">кнопка</text>
+<rect x="170" y="44" width="40" height="16" rx="2"/><text x="190" y="82" text-anchor="middle" fill="currentColor" stroke="none">${R} Ом</text>
+<path d="M310 92h24l-12 20z" fill="currentColor" stroke-linejoin="round"/><path d="M308 112h28"/>
+<path d="M340 96l12-8M346 104l12-8" stroke-width="1.5"/>
+<text x="250" y="96" fill="currentColor" stroke="none">светодиод</text><text x="304" y="100" text-anchor="end" fill="currentColor" stroke="none">+</text>
+<text x="304" y="114" text-anchor="end" fill="currentColor" stroke="none">−</text>
+</svg><p class="note">Красный провод USB идёт на кнопку, от неё через резистор на плюс светодиода. Минус светодиода на чёрный провод USB. Провода ведите по лицевой панели и углу к основанию, наружу через паз в бортике и вырез в нижней боковине.</p>`;
+  }
+  ['ledI', 'ledA'].forEach(id => $(id).addEventListener('input', () => { if (result && result.box) { renderKit(); stats(); } }));
+
+  /* ---------- drawing ---------- */
+  function fit(w, h) {
+    const box = $('viewBox'), maxW = box.clientWidth - 16, maxH = Math.max(260, window.innerHeight * 0.68);
+    const k = Math.min(maxW / w, maxH / h);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    view.style.width = Math.round(w * k) + 'px'; view.style.height = Math.round(h * k) + 'px';
+    view.width = Math.round(w * k * dpr); view.height = Math.round(h * k * dpr);
+    return view.width / w;
+  }
+  function solidPath(loops, k) {
+    const path = new Path2D();
+    for (const l of loops) { path.moveTo(l[0] * k, l[1] * k); for (let i = 2; i < l.length; i += 2) path.lineTo(l[i] * k, l[i + 1] * k); path.closePath(); }
+    return path;
+  }
+  function bridgeLayer() {
+    const { gw, gh } = result.L, c = document.createElement('canvas'); c.width = gw; c.height = gh;
+    const g = c.getContext('2d'), id = g.createImageData(gw, gh), b = result.bridgeMask;
+    for (let i = 0; i < b.length; i++) if (b[i]) { id.data[i * 4] = 255; id.data[i * 4 + 1] = 111; id.data[i * 4 + 2] = 89; id.data[i * 4 + 3] = 255; }
+    g.putImageData(id, 0, 0); return c;
+  }
+  function draw() {
+    if (tab === 'source') return drawSource();
+    if (!result) return;
+    if (result.box) return tab === 'panel' ? drawNet() : drawBoxShadow();
+    const { W, H } = result.stats, k = fit(W, H), path = solidPath(result.loops, k);
+    if (tab === 'panel') {
+      ctx.fillStyle = '#0b1a16'; ctx.fillRect(0, 0, view.width, view.height);
+      ctx.fillStyle = '#e9c98f'; ctx.fill(path, 'evenodd');
+      ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.95;
+      ctx.drawImage(bridgeLayer(), 0, 0, view.width, view.height); ctx.globalAlpha = 1;
+      ctx.lineWidth = Math.max(1, k * 0.08); ctx.strokeStyle = '#7a5a2a'; ctx.stroke(path);
+    } else {
+      // light passes through the cut-outs only, spreads a little and lands on a dark wall
+      ctx.fillStyle = '#1c130d'; ctx.fillRect(0, 0, view.width, view.height);
+      const off = document.createElement('canvas'); off.width = view.width; off.height = view.height;
+      const g = off.getContext('2d');
+      const grd = g.createRadialGradient(view.width / 2, view.height / 2, 0, view.width / 2, view.height / 2, Math.max(view.width, view.height) * 0.7);
+      grd.addColorStop(0, '#fff1d0'); grd.addColorStop(0.55, '#ffcf8a'); grd.addColorStop(1, '#b46a2c');
+      g.fillStyle = grd; g.fillRect(0, 0, off.width, off.height);
+      g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill(path, 'evenodd');
+      g.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.filter = `blur(${Math.max(1, Math.round(view.width / 500))}px)`;
+      ctx.drawImage(off, 0, 0);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(255,240,215,.75)'; ctx.font = `${Math.round(13 * (window.devicePixelRatio || 1))}px Manrope, sans-serif`;
+      ctx.fillText(result.p.cyl ? 'Развёртка: так рисунок ляжет по кругу на стены' : 'Стена за панелью, свет сзади', 12 * (window.devicePixelRatio || 1), view.height - 12 * (window.devicePixelRatio || 1));
+    }
+  }
+  function drawSource() {
+    if (!img) return;
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = fit(w, h);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, view.width, view.height);
+    ctx.drawImage(img, 0, 0, w * k, h * k);
+    const p = params();
+    if (p.box) {
+      // where the box sits on the picture
+      const s = w * k / p.imgW, bw = p.boxW * s, bh = p.boxH * s, dpr = window.devicePixelRatio || 1;
+      ctx.save(); ctx.setLineDash([8 * dpr, 6 * dpr]); ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#ff6f59';
+      ctx.fillStyle = 'rgba(255,111,89,.18)';
+      ctx.fillRect(w * k / 2 - bw / 2, h * k / 2 - bh / 2, bw, bh); ctx.strokeRect(w * k / 2 - bw / 2, h * k / 2 - bh / 2, bw, bh);
+      ctx.restore();
+      ctx.fillStyle = '#c2412d'; ctx.font = `${Math.round(13 * dpr)}px Manrope, sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText('здесь короб', w * k / 2, h * k / 2 + 5 * dpr); ctx.textAlign = 'start';
+    }
+  }
+  function wallLayer(w) {
+    const c = document.createElement('canvas'); c.width = w.gw; c.height = w.gh;
+    const g = c.getContext('2d'), id = g.createImageData(w.gw, w.gh), b = w.bridgeMask;
+    for (let i = 0; i < b.length; i++) if (b[i]) { id.data[i * 4] = 255; id.data[i * 4 + 1] = 111; id.data[i * 4 + 2] = 89; id.data[i * 4 + 3] = 255; }
+    g.putImageData(id, 0, 0); return c;
+  }
+  function drawNet() {
+    const { box: b, walls, net } = result, k = fit(net.W, net.H), path = solidPath(net.loops, k), g = gapFor(b);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#0b1a16'; ctx.fillRect(0, 0, view.width, view.height);
+    ctx.fillStyle = '#e9c98f'; ctx.fill(path, 'evenodd');
+    const A = { top: [1, 0, 0, -1, -b.W / 2, -b.H / 2 - g], bottom: [1, 0, 0, 1, -b.W / 2, b.H / 2 + g],
+      left: [0, 1, -1, 0, -b.W / 2 - g, -b.H / 2 + b.t], right: [0, 1, 1, 0, b.W / 2 + g, -b.H / 2 + b.t] };
+    ctx.imageSmoothingEnabled = true;
+    for (const w of walls) {
+      const [a, bb, c, d, e, f] = A[w.name];
+      ctx.setTransform(k * a, k * bb, k * c, k * d, k * (e + net.ox), k * (f + net.oy));
+      ctx.drawImage(wallLayer(w), 0, 0, w.len, b.D);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.lineWidth = Math.max(1, k * 0.08); ctx.strokeStyle = '#7a5a2a'; ctx.stroke(path);
+    const dpr = window.devicePixelRatio || 1;
+    ctx.fillStyle = 'rgba(16,50,43,.85)'; ctx.font = `${Math.round(12 * dpr)}px Manrope, sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('лицевая панель', k * net.ox, k * (net.oy + b.H / 2) - 18 * dpr);
+    ctx.textAlign = 'start';
+    ctx.fillStyle = 'rgba(255,240,215,.75)';
+    ctx.fillText('Вид спереди: боковины отогнуты от панели, край у стены снаружи; ниже основание, бортики и кольца стойки', 12 * dpr, view.height - 10 * dpr);
+  }
+  function drawBoxShadow() {
+    const b = result.box, walls = result.walls;
+    const VW = b.imgW * 1.06, VH = b.imgH * 1.06, k = fit(VW, VH);
+    const RW = Math.max(200, Math.min(900, Math.round(view.width / 1.2))), RH = Math.max(100, Math.round(RW * VH / VW));
+    const off = document.createElement('canvas'); off.width = RW; off.height = RH;
+    const g = off.getContext('2d'), id = g.createImageData(RW, RH), d = id.data, h2 = b.h * b.h;
+    const rb = Math.min(b.W, b.H) / 2 + b.trayH, e3 = Math.pow(h2 / (h2 + rb * rb), 1.5); // brightness next to the box = 1
+    for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) {
+      const X = (x + 0.5) / RW * VW - VW / 2, Y = (y + 0.5) / RH * VH - VH / 2, o = (y * RW + x) * 4;
+      const l = C.boxLit(b, walls, X, Y);
+      if (l < 0) { d[o] = 30; d[o + 1] = 26; d[o + 2] = 22; d[o + 3] = 255; continue; }
+      const f = l ? Math.pow(Math.min(1, Math.pow(h2 / (h2 + X * X + Y * Y), 1.5) / e3), 0.45) : 0;
+      d[o] = 28 + 227 * f; d[o + 1] = 19 + 205 * f; d[o + 2] = 13 + 150 * f; d[o + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+    ctx.fillStyle = '#1c130d'; ctx.fillRect(0, 0, view.width, view.height);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.filter = `blur(${Math.max(1, Math.round(view.width / 600))}px)`;
+    ctx.drawImage(off, 0, 0, view.width, view.height); ctx.restore();
+    // the box itself, seen from the front
+    const s = view.width / VW, bx = view.width / 2 - b.W * s / 2, by = view.height / 2 - b.H * s / 2;
+    ctx.fillStyle = '#2b2219'; ctx.fillRect(bx, by, b.W * s, b.H * s);
+    ctx.strokeStyle = '#6b5236'; ctx.lineWidth = Math.max(1, s * 1.2); ctx.strokeRect(bx, by, b.W * s, b.H * s);
+    const dpr = window.devicePixelRatio || 1;
+    ctx.fillStyle = 'rgba(255,240,215,.75)'; ctx.font = `${Math.round(13 * dpr)}px Manrope, sans-serif`;
+    ctx.fillText(`Стена вокруг короба, светодиод в ${fmt(b.h)} мм от стены; к краю картинки свет слабеет`, 12 * dpr, view.height - 12 * dpr);
+  }
+
+  /* ---------- downloads ---------- */
+  let dl;
+  const dlReady = (window.claude && window.claude.use) ? window.claude.use('downloads').then(d => (dl = d)).catch(() => (dl = null)) : Promise.resolve(dl = undefined);
+  function baseName() {
+    const s = result.stats, p = result.p;
+    const n = (imgName || 'image').replace(/\.[^.]+$/, '').replace(/[^\wа-яё-]+/gi, '-').slice(0, 40) || 'image';
+    if (result.box) { const b = result.box; return `shadow-${n}-box-${b.fix === 'screw' ? 'screws' : 'magnets'}-${Math.round(b.W)}x${Math.round(b.H)}x${Math.round(b.D)}mm`; }
+    return `shadow-${n}-${p.cyl ? 'cyl' + p.diam : 'flat'}-${Math.round(s.W)}x${Math.round(s.H)}mm`;
+  }
+  const doneMsg = (kind, base, ext, r) => result.box && kind === 'stl' ? `Готово: ${base}.zip, внутри 6 STL для версии ${result.box.fix === 'screw' ? 'на саморезах' : 'на магнитах'}: лицевая панель со стойкой, основание с подвесами и 4 боковины.`
+    : kind === 'stl' ? `Готово: ${base}.stl, ${Math.round(r.tris / 1000)} тыс. треугольников.` : `Готово: ${base}.${ext}.`;
+  async function save(kind) {
+    if (!result) return;
+    const p = result.p, base = baseName();
+    const ext = result.box && kind === 'stl' ? 'zip' : { stl: 'stl', svg: 'svg', zip: 'zip' }[kind];
+    setBusy(1); note('Готовлю файл…');
+    try {
+      const r = await job({ type: 'export', kind, t: p.thick, cyl: p.cyl, base });
+      await dlReady;
+      const data = typeof r.data === 'string' ? r.data : new Blob([r.data]);
+      if (dl) {
+        await dl.save({ filename: `${base}.${ext}`, data });
+        note(doneMsg(kind, base, ext, r));
+      } else if (dl === undefined) {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.data])); a.download = `${base}.${ext}`; a.click();
+        note(doneMsg(kind, base, ext, r));
+      } else {
+        note('Здесь скачивание недоступно. SVG и DXF можно скопировать кнопками ниже; STL скачивается, если открыть страницу в обычном браузере.');
+        $('copyBox').classList.remove('hide');
+      }
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'declined') note('Скачивание отменено.');
+      else if (code === 'rate_limited') note('Окно сохранения уже открыто, подтвердите или закройте его.');
+      else if (code === 'host_unavailable' || code === 'unavailable') { note('Это приложение не умеет сохранять файлы. Откройте страницу в браузере на компьютере или скопируйте SVG/DXF ниже.'); $('copyBox').classList.remove('hide'); }
+      else note('Не получилось сохранить: ' + ((err && err.message) || err));
+    } finally { setBusy(-1); }
+  }
+  const note = t => { $('dlNote').textContent = t; };
+  async function copy(kind) {
+    if (!result) return;
+    try {
+      const r = await job({ type: 'export', kind, t: result.p.thick, cyl: result.p.cyl, base: baseName() });
+      await navigator.clipboard.writeText(r.data);
+      note(kind === 'svg' ? 'SVG скопирован: вставьте в текстовый файл с расширением .svg.' : 'DXF скопирован: вставьте в текстовый файл с расширением .dxf.');
+    } catch (e) { note('Не получилось скопировать в буфер обмена.'); }
+  }
+
+  /* ---------- wiring ---------- */
+  function setPressed(a, b, on) { $(a).setAttribute('aria-pressed', on); $(b).setAttribute('aria-pressed', !on); }
+  function setHidden(id, val) { const e = $(id); if (e.value !== val) { e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }
+  $('modeShadow').onclick = () => setHidden('light', '0');
+  $('modeLight').onclick = () => setHidden('light', '1');
+  $('shapeFlat').onclick = () => setHidden('shape', 'flat');
+  $('shapeCyl').onclick = () => setHidden('shape', 'cyl');
+  $('shapeBox').onclick = () => { if (num('thick', 2) < 3) $('thick').value = 3; setHidden('shape', 'box'); };
+  function syncToggles() {
+    setPressed('modeShadow', 'modeLight', $('light').value !== '1');
+    const sh = $('shape').value, cyl = sh === 'cyl', box = sh === 'box';
+    $('shapeFlat').setAttribute('aria-pressed', sh === 'flat'); $('shapeCyl').setAttribute('aria-pressed', cyl); $('shapeBox').setAttribute('aria-pressed', box);
+    document.querySelectorAll('.cylOnly').forEach(e => e.classList.toggle('hide', !cyl));
+    document.querySelectorAll('.flatOnly').forEach(e => e.classList.toggle('hide', sh !== 'flat'));
+    document.querySelectorAll('.boxOnly').forEach(e => e.classList.toggle('hide', !box));
+    document.querySelectorAll('.notBox').forEach(e => e.classList.toggle('hide', box));
+    const scr = $('fix').value === 'screw';
+    $('fixMag').setAttribute('aria-pressed', !scr); $('fixScrew').setAttribute('aria-pressed', scr);
+    document.querySelectorAll('.magOnly').forEach(e => e.classList.toggle('hide', !box || scr));
+    $('tabPanel').textContent = box ? 'Развёртка' : 'Панель';
+  }
+  $('light').addEventListener('change', () => { syncToggles(); schedule(0); });
+  $('shape').addEventListener('change', () => { syncToggles(); schedule(0); });
+  $('fix').addEventListener('change', () => { syncToggles(); schedule(0); });
+  $('fixMag').onclick = () => setHidden('fix', 'mag');
+  $('fixScrew').onclick = () => setHidden('fix', 'screw');
+  const isBox = () => $('shape').value === 'box';
+  ['width', 'diam', 'height', 'repeat', 'frame', 'thick', 'bridge', 'feat', 'speck', 'smooth', 'res', 'threshold', 'blur',
+    'boxW', 'boxH', 'boxD', 'lampH', 'imgW', 'edge', 'trayH', 'magD', 'magT', 'magBack', 'magFront', 'btnD'].forEach(id => {
+    $(id).addEventListener('input', () => { if (id === 'threshold') $('thrOut').textContent = $(id).value; if (id === 'blur') $('blurOut').textContent = (+$(id).value).toFixed(1); if (id !== 'thick' || isBox()) schedule(); });
+    $(id).addEventListener('change', () => { if (id !== 'thick' || isBox()) schedule(); });
+  });
+  function autoThreshold() {
+    if (!img) return;
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 300 / Math.max(w, h));
+    $('threshold').value = C.otsu(lumFor(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))));
+    $('thrOut').textContent = $('threshold').value;
+  }
+  $('auto').onclick = () => { autoThreshold(); schedule(0); };
+  for (const [id, t] of [['tabPanel', 'panel'], ['tabShadow', 'shadow'], ['tabSource', 'source']]) $(id).onclick = () => {
+    tab = t; ['tabPanel', 'tabShadow', 'tabSource'].forEach(x => $(x).setAttribute('aria-pressed', x === id)); draw();
+  };
+  $('dlStl').onclick = () => save('stl'); $('dlSvg').onclick = () => save('svg'); $('dlZip').onclick = () => save('zip');
+  $('cpSvg').onclick = () => copy('svg'); $('cpDxf').onclick = () => copy('dxf');
+
+  function useImage(source, name, isSample) {
+    img = source; imgName = name; result = null;
+    $('srcNote').textContent = isSample ? 'Сейчас пример: ёлки, домик, луна и птицы. Можно перетащить свою картинку на предпросмотр.' : 'Картинка: ' + name;
+    autoThreshold(); schedule(0);
+  }
+  function loadFile(f) {
+    if (!f || !/^image\//.test(f.type)) { note('Нужен файл картинки: PNG, JPG, WebP или SVG.'); return; }
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => useImage(im, f.name, false);
+    im.onerror = () => note('Не получилось открыть эту картинку.');
+    im.src = url;
+  }
+  $('pick').onclick = () => $('file').click();
+  $('file').addEventListener('change', e => loadFile(e.target.files[0]));
+  $('sample').onclick = () => useImage(makeSample(), 'sample', true);
+  const vb = $('viewBox');
+  vb.addEventListener('dragover', e => { e.preventDefault(); vb.classList.add('drop'); });
+  vb.addEventListener('dragleave', () => vb.classList.remove('drop'));
+  vb.addEventListener('drop', e => { e.preventDefault(); vb.classList.remove('drop'); loadFile(e.dataTransfer.files[0]); });
+  window.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])][0]; if (f) loadFile(f); });
+  new ResizeObserver(() => draw()).observe(vb);
+
+  syncToggles();
+  $('thrOut').textContent = $('threshold').value; $('blurOut').textContent = (+$('blur').value).toFixed(1);
+  useImage(makeSample(), 'sample', true);
+}
+
+</script>
+</body>
+</html>

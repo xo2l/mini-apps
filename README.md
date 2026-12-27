@@ -5,9 +5,10 @@ Small single-page web tools. Each app is one self-contained `index.html` in its 
 | App | What it does |
 |---|---|
 | [Spin Stencil](spin-stencil/) | Turns a picture into a rotating colouring stencil: a disk with numbered windows and a base sheet with marks. Exports PDF (A4, 1:1) and SVG for hand cutting or a laser/plotter. |
+| [Shadow Lamp](shadow-lamp/) | Turns a picture into a stencil for a shadow lamp that casts the picture on the wall: a flat panel, a cylinder shade or a wall-mounted box with an LED. Exports STL for 3D printing and SVG/DXF for a laser. |
 | [Cadastre Map KZ](cadastre-map/) | Kazakhstan land cadastre (EGKN) layers over a base map of your choice. Draw a plot to get its area, perimeter, coordinate list and a printable plan. |
 
-Every app has an English interface by default with a switch to Russian.
+Every app has an English interface by default with a switch to Russian, except Shadow Lamp, which is in Russian for now.
 
 ## Spin Stencil
 
@@ -27,6 +28,31 @@ Modes:
 
 - **Craft knife** — larger windows, 2.5 mm bridges, printable PDF on two A4 pages (stencil and base). Print at 100 %, without fit-to-page.
 - **Laser / plotter** — finer windows, 1.2 mm bridges. In the SVG red strokes are cuts and blue text is engraving; convert text to paths in your laser software.
+
+## Shadow Lamp
+
+A point light behind a cut-out panel throws the picture onto the wall, enlarged. The app turns any picture into such a panel and checks that it will hold together.
+
+How the generator works:
+
+1. The picture is converted to black and white by a threshold (Otsu by default) and lightly blurred.
+2. Thin lines, slits and specks below the minimum feature size are removed.
+3. Islands that would fall out are tied to the frame with bridges; diagonal pixel joins are fixed so every part is printable.
+4. Outlines are traced, simplified and smoothed, then written as STL (earcut triangulation), SVG and DXF R12.
+
+Shapes:
+
+- **Flat panel**: one plate with a frame.
+- **Cylinder shade**: the panel is bent around a light source; the picture can repeat around the circle.
+- **Wall box**: the box hangs open side to the wall with an LED inside, and its four side walls cast the picture onto the wall around it. For each point of the side wall the app traces the ray from the LED to the wall, so the picture on the wall is the one you loaded, at the width you set. The box has:
+  - a back tray that hangs on two screws through keyhole slots, with an exit for the cable;
+  - a front plate with a hole for a 16 mm latching switch and a hollow post that holds a 1 W star LED facing the wall;
+  - four removable side walls in one of two versions: **magnets** (12 pairs of 10×2 mm neodymium discs, walls come off by hand) or **screws** (12 self-tapping screws 2.2×9.5 mm, cheaper);
+  - STL as a ZIP of six flat parts that print without supports, or an SVG/DXF layout for 3 mm plywood: front plate, side walls, tray floor, rim strips and post rings.
+
+The page also works out the electrics and cost: USB 5 V, a resistor for the chosen LED current (22 Ω for about 90 mA), how sharp the shadow edge will be, plastic weight, plywood and laser cut length, a parts list with editable prices and a wiring diagram.
+
+Limitations: the middle of the picture is covered by the box itself, and the light gets weaker towards the edge of the picture. A frosted bulb blurs the shadow; use a small single LED.
 
 ## Cadastre Map KZ
 
@@ -56,5 +82,7 @@ Limitations: the official plan for an application is made in the local coordinat
 Набор небольших веб-инструментов. Каждое приложение — один `index.html` в своей папке, открывается в браузере, ничего ставить не нужно. По умолчанию интерфейс на английском, переключатель EN/RU в правом верхнем углу.
 
 **Поворотный трафарет** превращает картинку в диск с пронумерованными окнами и основу с метками. Ставишь диск на метку, закрашиваешь окна с этим номером, поворачиваешь дальше. Рисунок проявляется только в конце. Для сплошных крупных форм используй режим «Контур»: на одном радиусе окна не могут занимать весь круг, иначе трафарет развалится.
+
+**Теневой фонарь** превращает картинку в трафарет для фонаря, который рисует её тенью на стене. Три формы: плоская панель, абажур-цилиндр и короб на стену. У короба есть основание с подвесами, отверстие под кнопку, стойка под светодиод 1 Вт и съёмные боковины в двух версиях: на неодимовых магнитах или на саморезах, дешевле. Выгрузка: STL для 3D-печати (архив из шести деталей) и SVG/DXF для лазерной резки фанеры 3 мм. На странице расчёт резистора, резкости тени, пластика и фанеры, список деталей с ценами и схема подключения.
 
 **Кадастровая карта РК** показывает слои ЕГКН (зарегистрированные и испрашиваемые участки, аукционы, учётные кварталы, генплан, обследование земель и др.) поверх любой подложки: «Гарыш Сапары», Google, Яндекс, Bing, Esri, 2ГИС, OSM. Клик по карте даёт координаты и ссылку на сведения ЕГКН об участке. На вкладке «Рисование и площадь» можно нарисовать участок или поставить прямоугольник нужного размера и получить площадь (м², га, сотки), периметр, длины сторон, дирекционные углы, каталог координат и схему для печати. Есть экспорт в KML, GeoJSON и CSV. Координаты даются в WGS 84 и UTM; официальную схему в МСК делает землеустроитель.
