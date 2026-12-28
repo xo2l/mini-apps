@@ -76,6 +76,21 @@ footer{color:var(--muted);font-size:13.5px}
       <h2 data-i18n="cmTitle"></h2>
       <p data-i18n="cmText"></p>
     </a>
+    <a class="card" href="shadow-lamp/">
+      <svg viewBox="0 0 160 100" aria-hidden="true">
+        <rect width="160" height="100" fill="#f3d9a4"/>
+        <g fill="#3b2f22">
+          <path d="M8 92 L20 58 L26 70 L34 50 L44 76 L50 66 L58 92Z"/><path d="M102 92 L112 62 L120 74 L128 54 L138 80 L144 70 L152 92Z"/>
+          <circle cx="132" cy="20" r="7"/><path d="M28 22q4-3 8 0q4-3 8 0M44 30q3-2 6 0q3-2 6 0" fill="none" stroke="#3b2f22" stroke-width="1.4"/>
+        </g>
+        <rect x="62" y="30" width="36" height="44" rx="2" fill="#fbfbf7" stroke="#17211d" stroke-width="1"/>
+        <circle cx="91" cy="67" r="2.6" fill="none" stroke="#17211d" stroke-width=".8"/>
+        <circle cx="80" cy="52" r="3.2" fill="#ffe2b0" stroke="#e2560b" stroke-width="1"/>
+      </svg>
+      <span>shadow-lamp</span>
+      <h2 data-i18n="slTitle"></h2>
+      <p data-i18n="slText"></p>
+    </a>
   </main>
   <footer data-i18n="foot"></footer>
 </div>
@@ -84,9 +99,11 @@ const I18N={
   en:{ doc:'Mini Apps', title:'Mini Apps', lead:'Small single-page tools. Each one is one HTML file that runs in the browser, with nothing to install.',
     ssTitle:'Spin Stencil', ssText:'Turns a picture into a rotating colouring stencil: a disk with numbered windows and a base sheet with marks. PDF and SVG for printing, hand cutting or a laser.',
     cmTitle:'Cadastre Map KZ', cmText:'Kazakhstan land cadastre (EGKN) layers over any base map: Google, Yandex, Bing, Esri, 2GIS or the national satellite. Draw a plot, get its area, perimeter and coordinate list, print a plan.',
+    slTitle:'Shadow Lamp', slText:'Turns a picture into a stencil for a shadow lamp that casts it on the wall: a flat panel, a cylinder shade or a wall box with an LED. STL for 3D printing, SVG and DXF for a laser. Russian interface for now.',
     foot:'Open source. Every app works offline once loaded, except the maps, which need the internet.' },
   ru:{ doc:'Мини-приложения', title:'Мини-приложения', lead:'Небольшие одностраничные инструменты. Каждый — один HTML-файл, работает в браузере, ничего не нужно ставить.',
     ssTitle:'Поворотный трафарет', ssText:'Превращает картинку в поворотную раскраску: диск с пронумерованными окнами и основу с метками. PDF и SVG для печати, ручной резки или лазера.',
+    slTitle:'Теневой фонарь', slText:'Превращает картинку в трафарет для теневого фонаря, который рисует её тенью на стене: плоская панель, абажур-цилиндр или короб на стену со светодиодом. STL для 3D-печати, SVG и DXF для лазера.',
     cmTitle:'Кадастровая карта РК', cmText:'Слои ЕГКН поверх любой подложки: Google, Яндекс, Bing, Esri, 2ГИС или «Гарыш Сапары». Нарисуйте участок — площадь, периметр, каталог координат и схема для печати.',
     foot:'Открытый код. Загруженное приложение работает и без интернета, кроме карт — им нужна сеть.' }
 };
