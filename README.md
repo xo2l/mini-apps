@@ -6,7 +6,7 @@ Small single-page web tools. Each app is one self-contained `index.html` in its 
 |---|---|
 | [Spin Stencil](spin-stencil/) | Turns a picture into a rotating colouring stencil: a disk with numbered windows and a base sheet with marks. Exports PDF (A4, 1:1) and SVG for hand cutting or a laser/plotter. |
 | [Shadow Lamp](shadow-lamp/) | Turns a picture into a stencil for a shadow lamp that casts the picture on the wall: a flat panel, a cylinder shade or a wall-mounted box with an LED. Exports STL for 3D printing and SVG/DXF for a laser. |
-| [Zodiac to the Minute](zodiac/) | Sun sign from date, time and place of birth, to the minute: the exact moment the Sun changed sign that year, whether you were born on a cusp, an animated chart of the sky with the Moon, planets and ascendant, the Chinese year, and the same day and hour across 1950–2030. |
+| [Zodiac to the Minute](zodiac/) | Sun sign from date, time and place of birth, to the minute: the exact moment the Sun changed sign that year, whether you were born on a cusp, an animated chart of the sky with the Moon, planets and ascendant, the Chinese year, and the same day and hour across 1950–2030, plus a forecast and three tips for the coming year. |
 | [Cadastre Map KZ](cadastre-map/) | Kazakhstan land cadastre (EGKN) layers over a base map of your choice. Draw a plot to get its area, perimeter, coordinate list and a printable plan. |
 
 Every app has an English interface by default with a switch to Russian, except Shadow Lamp, which is in Russian for now, and Zodiac to the Minute, which opens in the browser's language (Russian, Kazakh or English) with a switch.
@@ -65,6 +65,7 @@ The border between two signs moves by several hours from year to year, so people
 - The chart shows the signs, the Sun, Moon, planets (retrograde marked), and the ascendant and midheaven when the time is known.
 - Cards: Moon sign and phase, ascendant, Chinese zodiac year with the exact Chinese New Year date (computed from new moons and solar terms), planets table, elements, next year's solar return.
 - A strip of 1950–2030 shows, for the same day and hour, which years would have given the other sign.
+- "Your year" (the coming year, from October on): Jupiter and Saturn signs and their aspect to your sign, the year's eclipses, Mercury and Mars retrograde periods, your best periods (Venus, Mars and the Sun in your sign, solar return), the Chinese year and its relation to your animal, a timeline of the year, and three tips for each sign, the third about cybersecurity.
 - Film mode hides the form for screen recording. The result lives in the link (#b…), nothing is sent anywhere.
 
 Limitation: the astronomy is real; what a sign means is tradition, not science.
