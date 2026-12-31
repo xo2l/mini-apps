@@ -89,6 +89,8 @@ Draw & measure tab:
 
 How it works: the cadastre's district layers only render in the district's own UTM zone and come back empty in Web Mercator. The app requests each tile in UTM and warps it onto the map tile, so the layers line up with any base map. Area is computed on the WGS 84 ellipsoid through UTM with the zone scale correction.
 
+Sentinel-2 satellite (Layers tab): find scenes by date and cloud cover and show water (NDWI), an NDWI colour ramp, NDVI or true colour at 10 m. Scenes come from the open Sentinel-2 L2A archive on AWS through the Earth Search catalogue, so no account is needed; the index is computed in the browser. Useful for checking flood extent on a given day, for example the April 2024 floods. A Sentinel-2 base map on a chosen date is also available. Sentinel-1 radar (through clouds and at night) shows colour VV/VH, VV in dB or a water mask; scenes come from Microsoft Planetary Computer. A JRC layer shows how often each spot was under water in 1984–2021, and a viewshed tool shows where an object of a given height can be seen from a chosen point (Copernicus DEM).
+
 Limitations: the official plan for an application is made in the local coordinate system (MSK) by a licensed land surveyor; this app gives WGS 84 and UTM. The cadastre does not allow its records inside other pages, so they open in a new tab. The maps need the internet.
 
 ---
