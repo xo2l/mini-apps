@@ -132,6 +132,31 @@ body.film .wheelbox{max-width:min(92vw,86vh)}
 body.film h1{text-align:center}
 .filmbar{display:none;justify-content:center;gap:10px;margin-top:10px}
 body.film .filmbar{display:flex}
+.yv{margin-bottom:14px}
+.ybox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px;margin-bottom:14px}
+#yline{width:100%;display:block;overflow:visible}
+#yline .ym{fill:#6d7f99;font:12px var(--f-b)}
+#yline .yr{fill:#9fb0c8;font:13px var(--f-b)}
+#yline .yg{font-family:var(--f-g);fill:var(--sun2);font-size:15px}
+#yline .yg2{font-family:var(--f-g);fill:#eef2f8;font-size:13px;pointer-events:none}
+#yline .yhz{font:500 17px "Noto Sans SC",sans-serif;fill:var(--sun2)}
+#yline [data-tip]{cursor:pointer}
+#yline .ys{transform-box:fill-box;transform-origin:left;opacity:0}
+#yline .yev{opacity:0}
+#yline.go .ys{animation:ygrow .9s var(--d) cubic-bezier(.2,.8,.2,1) both}
+#yline.go .yev{animation:fi .6s calc(var(--d,0ms) + .5s) both}
+@keyframes ygrow{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
+.yl{margin:0;padding-left:18px;color:var(--muted);font-size:15px;display:grid;gap:4px}
+.yl li.me{color:var(--cusp)}
+.card p b{color:var(--ink);font-weight:600}
+.ytips{margin-top:14px;background:linear-gradient(135deg,rgba(255,179,107,.12),rgba(126,240,209,.08));border:1px solid var(--line2);border-radius:20px;padding:18px 20px}
+.ytips h3{font:600 clamp(18px,2.6vw,22px) var(--f-d);margin:0 0 10px}
+.ytips ol{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:10px}
+.ytips li{counter-increment:t;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:baseline;font-size:17px}
+.ytips li::before{content:counter(t);font:800 22px/1 var(--f-d);color:var(--sun2);text-shadow:0 0 18px rgba(255,140,80,.6)}
+.ytips li b{color:var(--cusp);font-weight:600}
+.reveal.in .ytips li{animation:fi .6s calc(var(--i)*.18s + .2s) both}
+@media(prefers-reduced-motion:reduce){#yline .ys,#yline .yev{opacity:1}}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.wheelbox{max-width:520px}}
 @media(max-width:420px){.row{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
@@ -198,6 +223,14 @@ body.film .filmbar{display:flex}
     <section class="reveal">
       <h2 data-i="hWhy">Почему важно время</h2>
       <div class="why" id="why"></div>
+    </section>
+    <section class="reveal" id="ySec">
+      <h2 id="yH">Твой год</h2>
+      <p class="sub" id="ySub"></p>
+      <div class="verdict yv" id="yBig"></div>
+      <div class="ybox"><svg id="yline" role="img"></svg><div class="ylegend" id="ylg"></div></div>
+      <div class="grid" id="yCards"></div>
+      <div class="ytips" id="yTips"></div>
     </section>
     <section class="reveal">
       <h2 data-i="hShare">Поделиться</h2>
@@ -532,8 +565,25 @@ function eastern(ms){ // animal by lunar year
   const i=((y-4)%12+12)%12,el=Math.floor((((y-4)%10)+10)%10/2),yang=(((y-4)%2)+2)%2===0;
   return {year:y,animal:i,element:el,yang,before,cny:chineseNewYear(y).day,cnyNext:chineseNewYear(y+1).day};
 }
+
+function yearScan(Y){ // sign segments and retrograde stretches of slow planets, plus eclipses, for calendar year Y
+  const t0=Date.UTC(Y,0,1)-D/2,t1=Date.UTC(Y+1,0,1)+D/2,st=D/4,out={};
+  for(const b of ['Mercury','Venus','Mars','Jupiter','Saturn']){const signs=[],retro=[];let pl=bodyLon(b,t0-st),ps=Math.floor(pl/30),seg={s:ps,a:t0},rs=null,pr=null;
+    for(let t=t0;t<=t1;t+=st){const l=bodyLon(b,t),s=Math.floor(l/30),r=(((l-pl+540)%360)-180)<0;
+      if(s!==ps){let lo=t-st,hi=t;for(let k=0;k<16;k++){const m=(lo+hi)/2;Math.floor(bodyLon(b,m)/30)===ps?lo=m:hi=m;}seg.b=hi;signs.push(seg);seg={s,a:hi};ps=s;}
+      if(pr===null){pr=r;if(r)rs=t0;}else if(r!==pr){if(r)rs=t;else{retro.push({a:rs,b:t});rs=null;}pr=r;}
+      pl=l;}
+    seg.b=t1;signs.push(seg);if(rs!==null)retro.push({a:rs,b:t1});out[b]={signs,retro};}
+  const ecl=[];let e=A.SearchGlobalSolarEclipse(new Date(t0));
+  while(e.peak.date.getTime()<t1){ecl.push({t:'sun',kind:e.kind,ms:e.peak.date.getTime(),sign:Math.floor(sunLon(e.peak.date.getTime())/30)});e=A.NextGlobalSolarEclipse(e.peak);}
+  let m=A.SearchLunarEclipse(new Date(t0));
+  while(m.peak.date.getTime()<t1){ecl.push({t:'moon',kind:m.kind,ms:m.peak.date.getTime(),sign:Math.floor(moonLon(m.peak.date.getTime())/30)});m=A.NextLunarEclipse(m.peak);}
+  ecl.sort((a,b)=>a.ms-b.ms);out.ecl=ecl;out.t0=t0+D/2;out.t1=t1-D/2;
+  out.sun=[];for(let s=0;s<12;s++){const a=sunIngress(s*30,t0-35*D,400);out.sun[s]={a,b:sunIngress(((s+1)%12)*30,a,40)};}
+  return out;
+}
 function solarReturn(natalLon,afterMs){return sunIngress(natalLon,afterMs,370);}
-return {norm,tzOffsetMin,localToUtc,sunLon,moonLon,planets,angles,signSpan,moonPhase,chineseNewYear,eastern,solarReturn,sunIngress,cnDay,D};
+return {norm,tzOffsetMin,localToUtc,sunLon,moonLon,planets,angles,signSpan,moonPhase,chineseNewYear,eastern,solarReturn,sunIngress,yearScan,cnDay,D};
 })(typeof Astronomy!=='undefined'?Astronomy:require('/root/zw/node_modules/astronomy-engine'));
 </script>
 <script>
@@ -887,6 +937,7 @@ function render(res,animate){
   // why
   $('why').innerHTML=e.why.map(w=>`<div class="card"><div class="v">${esc(w[0])}</div><p>${esc(w[1])}</p></div>`).join('');
   drawYears(res);
+  try{renderYear(res);}catch(x){console.error(x);$('ySec').style.display='none';}
   $('out').classList.add('on');
   requestAnimationFrame(()=>document.querySelectorAll('.reveal').forEach(n=>io.observe(n)));
 }
@@ -928,6 +979,164 @@ function drawYears(res){
 }
 YRO=new ResizeObserver(()=>{if(RES)drawYears(RES);});YRO.observe(YS);
 
+
+// ---------- the year ahead ----------
+const YT={
+ru:{hY:y=>`Твой ${y}`,sY:'Даты и положения планет посчитаны по-настоящему. Трактовки взяты из астрологической традиции: это для настроения, а не руководство к действию.',
+ motto:{conj:'год большого старта',trine:'год лёгкого роста',sext:'год новых знакомств',sq:'год рывка через напряжение',opp:'год партнёрств',none:'год спокойной работы на результат'},
+ big:(y,s,m)=>`${y} для ${s}: <em>${m}</em>`,inSign:(p,s)=>`${p} в знаке ${s}.`,
+ all:'Весь год',until:b=>`До ${b}`,from:a=>`С ${a}`,range:(a,b)=>`${a} – ${b}`,
+ jup:{conj:'Он в твоём знаке, а это главный подарок года: смелее заявляй о себе и начинай большое.',trine:'Он в гармонии с твоим знаком: всё идёт легче обычного, хорошо учиться, путешествовать и расти.',sext:'Шансы приходят через людей: говори «да» знакомствам и предложениям.',sq:'Он в напряжённом квадрате к твоему знаку: хочется всего и сразу, выбирай одно главное.',opp:'Он напротив твоего знака: лучшие шансы придут через партнёров и других людей.',none:'К твоему знаку он стоит нейтрально: удача не придёт сама, но и мешать не будет.'},
+ sat:{conj:'Он в твоём знаке: год ответственности и фундамента. Что построишь сейчас, простоит годы.',trine:'Он поддерживает: дисциплина даётся легко, хорошее время для долгих планов.',sext:'Он помогает тем, кто планирует: маленькие регулярные шаги сработают лучше рывков.',sq:'Он давит: проверка на прочность. Не бери лишнего и доводи начатое.',opp:'Он напротив твоего знака: время пересмотреть договорённости и отношения и оставить только настоящее.',none:'Тебя он почти не задевает: правила и сроки не будут давить сильнее обычного.'},
+ cJup:'Юпитер, планета удачи',cSat:'Сатурн, планета уроков',cEcl:'Затмения',cSlow:'Когда притормозить',cBest:'Твои лучшие периоды',cEast:y=>`Восточный ${y}`,
+ ecl:{sun:{total:'полное солнечное затмение',annular:'кольцеобразное солнечное затмение',partial:'частное солнечное затмение',hybrid:'гибридное солнечное затмение'},moon:{total:'полное лунное затмение',partial:'частное лунное затмение',penumbral:'полутеневое лунное затмение'}},
+ eclLine:(d,k,s)=>`${d}: ${k} в знаке ${s}`,eclMine:'Затмение в твоём знаке: по традиции это поворот, время закрыть старое и начать новое.',eclOpp:'Затмение напротив твоего знака: по традиции что-то меняется в отношениях.',eclNone:'В твоём знаке затмений нет: год без резких поворотов.',
+ merc:'Меркурий ретроградный:',mercNote:'По традиции в эти недели перепроверяют договоры, билеты и письма. Хороший повод сделать резервную копию.',mars:p=>`Марс ретроградный: ${p}. Не время для споров и больших ремонтов.`,
+ bSun:p=>`${p}: Солнце в твоём знаке, месяц твоей силы.`,bVen:p=>`${p}: Венера в твоём знаке. Обаяние, любовь, красивые покупки.`,bMar:p=>`${p}: Марс в твоём знаке. Энергия и смелость, лучшее время для спорта.`,bRet:t=>`${t}: твой астрономический день рождения.`,
+ eastY:(d,el,an)=>`Начнётся ${d}: ${el} · ${an}.`,
+ rel:{self:'Это твой собственный год. По традиции его встречают в красном и не рискуют зря.',triad:'Вы в одной тройке гармонии: год к тебе дружелюбен.',secret:'По традиции это твой «тайный друг»: год обещает поддержку там, где не ждёшь.',clash:'Ваши знаки стоят друг напротив друга: традиция советует не спешить с крупными решениями.',harm:'По традиции эти знаки не ладят: береги силы и не ввязывайся в чужие ссоры.',neutral:'Для твоего знака год нейтральный: всё зависит от тебя.'},
+ tipsH:y=>`Три совета на ${y}`,cyber:'Киберсовет',rows:{ev:'События'},
+ lg:{good:'поддержка',tense:'напряжение',me:'в твоём знаке',retro:'℞ ретроградный',ecl:'затмение',ret:'★ день рождения по небу'},
+ tips:[
+ ['Доведи до конца одно большое дело, а не начинай пять.','Считай до десяти перед резким сообщением.','Не жми на ссылки сгоряча: фишинг любит спешку.'],
+ ['Позволь себе одну перемену, которую откладываешь годами.','Вкладывайся в навыки, а не только в вещи.','Включи двухфакторную защиту в банке и почте.'],
+ ['Выбери одну тему и копай глубже.','Записывай идеи: из одной вырастет проект.','Заведи менеджер паролей и разные пароли для разных сайтов.'],
+ ['Говори о своих желаниях прямо, не жди, что догадаются.','Звони родным не только по праздникам.','Настрой родителям защиту от мошеннических звонков.'],
+ ['Делись сценой: хвали команду при всех.','Запусти проект, о котором давно говоришь.','Не выкладывай билеты и посадочные: на них твои данные.'],
+ ['Сделай на 80% и отпусти: идеальное мешает готовому.','Найди хобби без цели и результата.','Обнови телефон и роутер. Скучно, но работает.'],
+ ['Принимай решения за день, а не за неделю.','Говори «нет» без длинных объяснений.','Сделай резервную копию фото в двух местах.'],
+ ['Отпусти старую обиду, она занимает место для нового.','Сделай одну вещь, которой боишься.','Проверь, у кого есть доступ к твоим аккаунтам и геопозиции.'],
+ ['Съезди туда, где ещё не был.','Обещай меньше, делай больше.','В поездках не подключайся к открытому Wi-Fi без VPN.'],
+ ['Ставь отдых в календарь, как встречу.','Отмечай маленькие победы, а не только итоги года.','Заведи отдельную почту для работы и для регистраций.'],
+ ['Преврати одну смелую идею в план с датами.','Найди своих: сообщество, клуб или чат.','Не давай новым приложениям лишних разрешений.'],
+ ['Защищай своё время от чужих срочных дел.','Твори: пиши, рисуй, снимай.','Не верь звонкам «из банка»: положи трубку и перезвони сам.']]},
+kk:{hY:y=>`Сенің ${y} жылың`,sY:'Күндер мен ғаламшарлар орны шынайы есептелген. Түсіндірмелер астрологиялық дәстүрден алынған: көңіл-күй үшін, нұсқаулық емес.',
+ motto:{conj:'үлкен бастаудың жылы',trine:'жеңіл өсудің жылы',sext:'жаңа таныстықтардың жылы',sq:'қиындық арқылы серпілістің жылы',opp:'серіктестіктің жылы',none:'нәтиже үшін тыныш жұмыстың жылы'},
+ big:(y,s,m)=>`${y} жыл ${s} үшін: <em>${m}</em>`,inSign:(p,s)=>`${p} ${s} белгісінде.`,
+ all:'Жыл бойы',until:b=>`${b} дейін`,from:a=>`${a} бастап`,range:(a,b)=>`${a} – ${b}`,
+ jup:{conj:'Ол сенің белгіңде, бұл жылдың басты сыйы: өзіңді батыл таныт, үлкен істі баста.',trine:'Ол сенің белгіңмен үйлесімде: бәрі әдеттегіден жеңіл, оқуға, саяхатқа және өсуге жақсы уақыт.',sext:'Мүмкіндіктер адамдар арқылы келеді: таныстықтар мен ұсыныстарға «иә» де.',sq:'Ол сенің белгіңе шиеленісті квадратта: бәрін бірден қалайсың, ең бастысын таңда.',opp:'Ол сенің белгіңе қарама-қарсы: ең жақсы мүмкіндіктер серіктестер мен басқа адамдар арқылы келеді.',none:'Сенің белгіңе бейтарап тұр: сәттілік өзі келмейді, бірақ кедергі де жасамайды.'},
+ sat:{conj:'Ол сенің белгіңде: жауапкершілік пен іргетас жылы. Қазір салғаның жылдар бойы тұрады.',trine:'Ол қолдайды: тәртіп оңай беріледі, ұзақ жоспарларға жақсы уақыт.',sext:'Ол жоспарлайтындарға көмектеседі: кішкене тұрақты қадамдар серпілістен жақсы жұмыс істейді.',sq:'Ол қысым жасайды: беріктікке сынақ. Артық жүк алма, бастағаныңды аяқта.',opp:'Ол сенің белгіңе қарама-қарсы: келісімдер мен қарым-қатынасты қайта қарап, тек шынайысын қалдыратын уақыт.',none:'Саған ол әсер етпейді дерлік: ережелер мен мерзімдер әдеттегіден қатты қыспайды.'},
+ cJup:'Юпитер, сәттілік ғаламшары',cSat:'Сатурн, сабақ ғаламшары',cEcl:'Тұтылулар',cSlow:'Қашан баяулау керек',cBest:'Сенің ең жақсы кезеңдерің',cEast:y=>`Шығыс ${y} жылы`,
+ ecl:{sun:{total:'толық күн тұтылуы',annular:'сақиналы күн тұтылуы',partial:'жартылай күн тұтылуы',hybrid:'гибридті күн тұтылуы'},moon:{total:'толық ай тұтылуы',partial:'жартылай ай тұтылуы',penumbral:'жартылай көлеңкелі ай тұтылуы'}},
+ eclLine:(d,k,s)=>`${d}: ${k}, ${s} белгісінде`,eclMine:'Сенің белгіңдегі тұтылу: дәстүр бойынша бұл бетбұрыс, ескіні жауып, жаңаны бастайтын уақыт.',eclOpp:'Сенің белгіңе қарама-қарсы тұтылу: дәстүр бойынша қарым-қатынаста бір нәрсе өзгереді.',eclNone:'Сенің белгіңде тұтылу жоқ: күрт бетбұрыссыз жыл.',
+ merc:'Меркурий ретроград:',mercNote:'Дәстүр бойынша бұл апталарда келісімшарттарды, билеттерді және хаттарды қайта тексереді. Резервтік көшірме жасауға жақсы сылтау.',mars:p=>`Марс ретроград: ${p}. Дау мен үлкен жөндеуге уақыт емес.`,
+ bSun:p=>`${p}: Күн сенің белгіңде, күш айың.`,bVen:p=>`${p}: Шолпан сенің белгіңде. Тартымдылық, махаббат, әдемі сатып алулар.`,bMar:p=>`${p}: Марс сенің белгіңде. Қуат пен батылдық, спортқа ең жақсы уақыт.`,bRet:t=>`${t}: аспан бойынша туған күнің.`,
+ eastY:(d,el,an)=>`${d} басталады: ${el} · ${an}.`,
+ rel:{self:'Бұл сенің өз мүшел жылың. Дәстүр бойынша оны қызыл киіммен қарсы алады және бекер тәуекел етпейді.',triad:'Сендер бір үйлесім үштігіндесіңдер: жыл саған мейірімді.',secret:'Дәстүр бойынша бұл сенің «құпия досың»: жыл күтпеген жерден қолдау уәде етеді.',clash:'Белгілерің бір-біріне қарама-қарсы: дәстүр ірі шешімдерге асықпауға кеңес береді.',harm:'Дәстүр бойынша бұл белгілер жараспайды: күшіңді сақта, бөтен дауға араласпа.',neutral:'Сенің белгің үшін жыл бейтарап: бәрі өзіңе байланысты.'},
+ tipsH:y=>`${y} жылға үш кеңес`,cyber:'Кибер кеңес',rows:{ev:'Оқиғалар'},
+ lg:{good:'қолдау',tense:'шиеленіс',me:'сенің белгіңде',retro:'℞ ретроград',ecl:'тұтылу',ret:'★ аспан бойынша туған күн'},
+ tips:[
+ ['Бес іс бастағанша, бір үлкен істі соңына дейін жеткіз.','Қатқыл хабарлама жазар алдында онға дейін сана.','Сілтемелерді асығыс баспа: фишинг асығысты жақсы көреді.'],
+ ['Жылдар бойы кейінге қалдырып жүрген бір өзгеріске жол бер.','Тек заттарға емес, дағдыларға да салым сал.','Банк пен поштада екі факторлы қорғауды қос.'],
+ ['Бір тақырыпты таңдап, тереңірек қаз.','Идеяларыңды жазып жүр: біреуінен жоба өседі.','Құпиясөз менеджерін қолдан, әр сайтқа бөлек құпиясөз қой.'],
+ ['Тілегіңді тура айт, біреудің өзі түсінуін күтпе.','Туыстарыңа тек мерекеде емес, жай да қоңырау шал.','Ата-анаңның телефонына алаяқ қоңыраулардан қорғау орнат.'],
+ ['Сахнаны бөліс: команданы жұрт алдында мақта.','Көптен айтып жүрген жобаңды баста.','Билеттер мен отырғызу талондарын жариялама: онда сенің деректерің бар.'],
+ ['80% жасап, қоя бер: мінсіздік дайын іске кедергі.','Мақсатсыз, нәтижесіз хобби тап.','Телефон мен роутерді жаңарт. Іш пыстырады, бірақ көмектеседі.'],
+ ['Шешімді аптада емес, бір күнде қабылда.','Ұзақ түсіндірмесіз «жоқ» де.','Фотоның резервтік көшірмесін екі жерде сақта.'],
+ ['Ескі өкпені жібер, ол жаңаға орын алып тұр.','Қорқатын бір нәрсені жаса.','Аккаунттарың мен геолокацияңа кімнің қолы жететінін тексер.'],
+ ['Әлі бармаған жерге бар.','Аз уәде бер, көп істе.','Сапарда ашық Wi-Fi-ға VPN-сіз қосылма.'],
+ ['Демалысты кездесу сияқты күнтізбеге жаз.','Жыл қорытындысын ғана емес, кішкентай жеңістерді де атап өт.','Жұмыс пен тіркелу үшін бөлек пошта аш.'],
+ ['Бір батыл идеяны мерзімі бар жоспарға айналдыр.','Өз адамдарыңды тап: қауымдастық, клуб немесе чат.','Жаңа қосымшаларға артық рұқсат берме.'],
+ ['Уақытыңды бөтен шұғыл істерден қорға.','Шығармашылықпен айналыс: жаз, сал, түсір.','«Банктен» келген қоңырауға сенбе: тұтқаны қойып, өзің қайта қоңырау шал.']]},
+en:{hY:y=>`Your ${y}`,sY:'The dates and planet positions are real calculations. The meanings come from astrological tradition: for fun, not as instructions.',
+ motto:{conj:'a year of a big start',trine:'a year of easy growth',sext:'a year of new people',sq:'a year of breakthroughs under pressure',opp:'a year of partnerships',none:'a year of quiet work that pays off'},
+ big:(y,s,m)=>`${y} for ${s}: <em>${m}</em>`,inSign:(p,s)=>`${p} in ${s}.`,
+ all:'All year',until:b=>`Until ${b}`,from:a=>`From ${a}`,range:(a,b)=>`${a} – ${b}`,
+ jup:{conj:'It is in your sign, the best gift of the year: speak up and start something big.',trine:'It is in harmony with your sign: things go easier than usual, a good time to learn, travel and grow.',sext:'Chances come through people: say yes to new contacts and offers.',sq:'It squares your sign: you want everything at once, so pick the one thing that matters.',opp:'It is opposite your sign: the best chances come through partners and other people.',none:'It is neutral to your sign: luck will not just arrive, but it will not get in the way either.'},
+ sat:{conj:'It is in your sign: a year of responsibility and foundations. What you build now will last for years.',trine:'It supports you: discipline comes easily, a good time for long plans.',sext:'It helps those who plan: small regular steps beat big pushes.',sq:'It pushes back: a test of strength. Take on less and finish what you start.',opp:'It is opposite your sign: time to review agreements and relationships and keep only what is real.',none:'It barely touches you: rules and deadlines will not weigh more than usual.'},
+ cJup:'Jupiter, the planet of luck',cSat:'Saturn, the planet of lessons',cEcl:'Eclipses',cSlow:'When to slow down',cBest:'Your best stretches',cEast:y=>`Chinese year ${y}`,
+ ecl:{sun:{total:'total solar eclipse',annular:'annular solar eclipse',partial:'partial solar eclipse',hybrid:'hybrid solar eclipse'},moon:{total:'total lunar eclipse',partial:'partial lunar eclipse',penumbral:'penumbral lunar eclipse'}},
+ eclLine:(d,k,s)=>`${d}: ${k} in ${s}`,eclMine:'An eclipse in your sign: by tradition a turning point, time to close the old and start the new.',eclOpp:'An eclipse opposite your sign: by tradition something shifts in your relationships.',eclNone:'No eclipses in your sign: a year without sharp turns.',
+ merc:'Mercury retrograde:',mercNote:'Tradition says to double-check contracts, tickets and emails in these weeks. A good excuse to make a backup.',mars:p=>`Mars retrograde: ${p}. Not the time for arguments or big renovations.`,
+ bSun:p=>`${p}: the Sun in your sign, your month of strength.`,bVen:p=>`${p}: Venus in your sign. Charm, love and nice purchases.`,bMar:p=>`${p}: Mars in your sign. Energy and courage, the best time for sport.`,bRet:t=>`${t}: your birthday by the sky.`,
+ eastY:(d,el,an)=>`Starts on ${d}: ${el} · ${an}.`,
+ rel:{self:'It is your own year. By tradition you greet it in red and avoid needless risks.',triad:'You share a harmony triangle: the year is friendly to you.',secret:'By tradition it is your “secret friend”: expect support where you least expect it.',clash:'Your signs stand opposite each other: tradition says not to rush big decisions.',harm:'By tradition these signs do not get along: save your strength and stay out of other people’s fights.',neutral:'The year is neutral for your sign: it is all up to you.'},
+ tipsH:y=>`Three tips for ${y}`,cyber:'Cyber tip',rows:{ev:'Events'},
+ lg:{good:'support',tense:'tension',me:'in your sign',retro:'℞ retrograde',ecl:'eclipse',ret:'★ birthday by the sky'},
+ tips:[
+ ['Finish one big thing instead of starting five.','Count to ten before a sharp message.','Do not click links in a rush: phishing loves hurry.'],
+ ['Allow yourself the one change you have put off for years.','Invest in skills, not only in things.','Turn on two-factor sign-in for your bank and email.'],
+ ['Pick one topic and dig deeper.','Write your ideas down: one of them will become a project.','Use a password manager and a different password for every site.'],
+ ['Say what you want directly instead of waiting for others to guess.','Call your family on ordinary days too.','Set up scam-call protection on your parents’ phones.'],
+ ['Share the stage: praise your team in public.','Launch the project you keep talking about.','Do not post tickets or boarding passes: they carry your data.'],
+ ['Do it to 80% and let it go: perfect gets in the way of done.','Find a hobby with no goal and no result.','Update your phone and router. Boring, but it works.'],
+ ['Make decisions in a day, not a week.','Say no without long explanations.','Back up your photos in two places.'],
+ ['Let go of an old grudge: it takes up room for something new.','Do one thing you are afraid of.','Check who has access to your accounts and your location.'],
+ ['Go somewhere you have never been.','Promise less, do more.','On trips, do not use open Wi-Fi without a VPN.'],
+ ['Put rest in your calendar like a meeting.','Celebrate small wins, not only the year’s results.','Keep separate email addresses for work and for sign-ups.'],
+ ['Turn one bold idea into a plan with dates.','Find your people: a community, a club or a chat.','Do not give new apps more permissions than they need.'],
+ ['Guard your time from other people’s emergencies.','Create: write, draw, film.','Do not trust calls “from the bank”: hang up and call back yourself.']]}
+};
+const YL=()=>YT[LANG];
+const YEAR=(()=>{const n=new Date();return n.getMonth()>=9?n.getFullYear()+1:n.getFullYear();})();
+const VTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';}catch(x){return 'UTC';}})();
+let YSC=null;
+function aspKind(ps,us){const k=((ps-us)%12+12)%12;return k===0?'conj':(k===4||k===8)?'trine':(k===2||k===10)?'sext':(k===3||k===9)?'sq':k===6?'opp':'none';}
+const ASPC={conj:'#ffb36b',trine:'#7ef0d1',sext:'#7ef0d1',sq:'#ff7a52',opp:'#ff7a52',none:'rgba(200,220,255,.16)'};
+function fD(ms){return new Intl.DateTimeFormat(LOC[LANG],{timeZone:VTZ,day:'numeric',month:'long'}).format(new Date(ms));}
+function period(a,b){const y=YL(),s=YSC;const A=a<=s.t0+D,B=b>=s.t1-D;return A&&B?y.all:A?y.until(fD(b)):B?y.from(fD(a)):y.range(fD(a),fD(b));}
+function eastRel(ya,ua){if(ya===ua)return 'self';const d=((ya-ua)%12+12)%12;if(d%4===0)return 'triad';if(d===6)return 'clash';if((ya+ua)%12===1)return 'secret';if((ya+ua)%12===7)return 'harm';return 'neutral';}
+function renderYear(res){
+  if(!YSC)YSC=Z.yearScan(YEAR);const s=YSC,y=YL(),e=L(),sg=e.signs,sgG=e.signsG||e.signs,us=res.span.sign;
+  const clip=seg=>({...seg,a:Math.max(seg.a,s.t0),b:Math.min(seg.b,s.t1)});
+  const jup=s.Jupiter.signs.map(clip).filter(g=>g.b-g.a>D),sat=s.Saturn.signs.map(clip).filter(g=>g.b-g.a>D);
+  const main=jup.slice().sort((p,q)=>(q.b-q.a)-(p.b-p.a))[0];
+  $('yH').textContent=y.hY(YEAR);$('ySub').textContent=y.sY;
+  $('yBig').innerHTML=`<div class="big">${y.big(YEAR,esc(sgG[us]),esc(y.motto[aspKind(main.s,us)]))}</div>`;
+  const pLine=(name,g,dict)=>`<p><b>${esc(period(g.a,g.b))}</b>: ${esc(y.inSign(name,sgG[g.s]))} ${esc(dict[aspKind(g.s,us)])}</p>`;
+  const cards=[];
+  cards.push(`<div class="card"><h3>${esc(y.cJup)}</h3>${jup.map(g=>pLine(e.bodies.Jupiter,g,y.jup)).join('')}</div>`);
+  cards.push(`<div class="card"><h3>${esc(y.cSat)}</h3>${sat.map(g=>pLine(e.bodies.Saturn,g,y.sat)).join('')}</div>`);
+  const mine=s.ecl.filter(x=>x.sign===us),opp=s.ecl.filter(x=>x.sign===(us+6)%12);
+  cards.push(`<div class="card"><h3>${esc(y.cEcl)}</h3><ul class="yl">${s.ecl.map(x=>`<li class="${x.sign===us?'me':''}">${esc(y.eclLine(fD(x.ms),y.ecl[x.t][x.kind]||x.kind,sgG[x.sign]))}</li>`).join('')}</ul><p>${esc(mine.length?y.eclMine:opp.length?y.eclOpp:y.eclNone)}</p></div>`);
+  const mr=s.Mercury.retro.map(clip).filter(g=>g.b>g.a),ma=s.Mars.retro.map(clip).filter(g=>g.b-g.a>D);
+  cards.push(`<div class="card"><h3>${esc(y.cSlow)}</h3><p><b>${esc(y.merc)}</b></p><ul class="yl">${mr.map(g=>`<li>${esc(y.range(fD(g.a),fD(g.b)))}</li>`).join('')}</ul><p>${esc(y.mercNote)}</p>${ma.map(g=>`<p>${esc(y.mars(period(g.a,g.b)))}</p>`).join('')}</div>`);
+  const best=[];const sun=s.sun[us];if(sun&&sun.a)best.push({ms:sun.a,t:y.bSun(y.range(fD(sun.a),fD(sun.b)))});
+  s.Venus.signs.map(clip).filter(g=>g.s===us&&g.b-g.a>D).forEach(g=>best.push({ms:g.a,t:y.bVen(period(g.a,g.b))}));
+  s.Mars.signs.map(clip).filter(g=>g.s===us&&g.b-g.a>D).forEach(g=>best.push({ms:g.a,t:y.bMar(period(g.a,g.b))}));
+  const ret=Z.solarReturn(res.span.lon,s.t0-D);if(ret&&ret<s.t1)best.push({ms:ret,t:y.bRet(fmtDT(ret,VTZ))});
+  best.sort((p,q)=>p.ms-q.ms);
+  cards.push(`<div class="card"><h3>${esc(y.cBest)}</h3><ul class="yl">${best.map(b=>`<li>${esc(b.t)}</li>`).join('')}</ul></div>`);
+  const cny=Z.chineseNewYear(YEAR),ea=Z.eastern(cny.day*D+D*2);
+  cards.push(`<div class="card"><h3>${esc(y.cEast(YEAR))}</h3><div class="eastrow"><span class="hanzi">${HANZI[ea.animal]}</span><div><div class="v">${esc(e.animals[ea.animal])}</div><p>${esc(y.eastY(fmtD(cny.day*D,'UTC'),e.elCn[ea.element],e.animals[ea.animal]))} ${esc(y.rel[eastRel(ea.animal,res.east.animal)])}</p></div></div></div>`);
+  $('yCards').innerHTML=cards.join('');
+  const tp=y.tips[us];
+  $('yTips').innerHTML=`<h3>${esc(y.tipsH(YEAR))}</h3><ol>${tp.map((t,i)=>`<li style="--i:${i}">${i===2?`<b>${esc(y.cyber)}</b> `:''}${esc(t)}</li>`).join('')}</ol>`;
+  drawYearLine(res,{jup,sat,ret,cny:cny.ms});
+}
+const YLS=$('yline');
+function drawYearLine(res,x){
+  const s=YSC,y=YL(),e=L(),us=res.span.sign,w=YLS.clientWidth||800,lw=Math.min(96,w*.2),pr=8,top=26,rh=30,rows=6,h=top+rows*rh+8;
+  const X=ms=>lw+(ms-s.t0)/(s.t1-s.t0)*(w-lw-pr);let o='';
+  const mf=new Intl.DateTimeFormat(LOC[LANG],{month:w<560?'narrow':'short',timeZone:'UTC'});
+  for(let m=0;m<12;m++){const a=Date.UTC(YEAR,m,1),b=Date.UTC(YEAR,m+1,1);o+=`<line x1="${X(a)}" x2="${X(a)}" y1="${top-4}" y2="${h-6}" stroke="rgba(200,220,255,.07)"/><text x="${(X(a)+X(b))/2}" y="${top-10}" class="ym" text-anchor="middle">${esc(mf.format(new Date(a)).replace('.',''))}</text>`;}
+  const row=(i,label,glyph)=>{const cy=top+i*rh+rh/2;o+=`<text x="4" y="${cy+5}" class="yr"><tspan class="yg">${glyph}</tspan> ${esc(w<520?'':label)}</text>`;return cy;};
+  let k=0;const bar=(cy,a,b,fill,op,glyph,tip,cls='')=>{const x1=X(Math.max(a,s.t0)),x2=X(Math.min(b,s.t1));if(x2-x1<1)return;o+=`<g class="ys ${cls}" style="--d:${(k++)*40}ms" data-tip="${esc(tip)}"><rect x="${x1+1}" y="${cy-10}" width="${x2-x1-2}" height="20" rx="6" fill="${fill}" fill-opacity="${op}"/>${glyph&&x2-x1>22?`<text x="${(x1+x2)/2}" y="${cy+5}" text-anchor="middle" class="yg2">${glyph}</text>`:''}</g>`;};
+  let cy=row(0,e.bodies.Jupiter,BODY_G.Jupiter+VS);x.jup.forEach(g=>{const a=aspKind(g.s,us);bar(cy,g.a,g.b,ASPC[a],a==='none'?1:.55,SIGN_G[g.s],`${period(g.a,g.b)}: ${y.inSign(e.bodies.Jupiter,(e.signsG||e.signs)[g.s])}`);});
+  cy=row(1,e.bodies.Saturn,BODY_G.Saturn+VS);x.sat.forEach(g=>{const a=aspKind(g.s,us);bar(cy,g.a,g.b,ASPC[a],a==='none'?1:.55,SIGN_G[g.s],`${period(g.a,g.b)}: ${y.inSign(e.bodies.Saturn,(e.signsG||e.signs)[g.s])}`);});
+  cy=row(2,e.bodies.Venus,BODY_G.Venus+VS);s.Venus.signs.forEach(g=>bar(cy,g.a,g.b,g.s===us?'#ff8fd0':'rgba(200,220,255,.16)',g.s===us?.75:1,SIGN_G[g.s],`${period(Math.max(g.a,s.t0),Math.min(g.b,s.t1))}: ${y.inSign(e.bodies.Venus,(e.signsG||e.signs)[g.s])}`));
+  cy=row(3,e.bodies.Mars,BODY_G.Mars+VS);s.Mars.signs.forEach(g=>bar(cy,g.a,g.b,g.s===us?'#ff8fd0':'rgba(200,220,255,.16)',g.s===us?.75:1,SIGN_G[g.s],`${period(Math.max(g.a,s.t0),Math.min(g.b,s.t1))}: ${y.inSign(e.bodies.Mars,(e.signsG||e.signs)[g.s])}`));
+  s.Mars.retro.forEach(g=>bar(cy,g.a,g.b,'url(#yh)',1,'',`${e.bodies.Mars} ℞: ${period(Math.max(g.a,s.t0),Math.min(g.b,s.t1))}`,'yr2'));
+  cy=row(4,e.bodies.Mercury,BODY_G.Mercury+VS);s.Mercury.signs.forEach(g=>bar(cy,g.a,g.b,g.s===us?'#ff8fd0':'rgba(200,220,255,.10)',g.s===us?.55:1,'',`${period(Math.max(g.a,s.t0),Math.min(g.b,s.t1))}: ${y.inSign(e.bodies.Mercury,(e.signsG||e.signs)[g.s])}`));
+  s.Mercury.retro.forEach(g=>bar(cy,g.a,g.b,'url(#yh)',1,'℞',`${y.merc} ${period(Math.max(g.a,s.t0),Math.min(g.b,s.t1))}`,'yr2'));
+  cy=row(5,y.rows.ev,'✦');
+  s.ecl.forEach(q=>{const cx=X(q.ms);const me=q.sign===us;const tip=y.eclLine(fD(q.ms),y.ecl[q.t][q.kind]||q.kind,(e.signsG||e.signs)[q.sign]);
+    o+=`<g class="yev" data-tip="${esc(tip)}" style="--d:${(k++)*40}ms">${q.t==='sun'?`<circle cx="${cx}" cy="${cy}" r="8" fill="#060d17" stroke="${me?'#7ef0d1':'#ffb36b'}" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="4" fill="${me?'#7ef0d1':'#ffb36b'}"/>`:`<circle cx="${cx}" cy="${cy}" r="7" fill="#cfe0ff" fill-opacity=".25" stroke="${me?'#7ef0d1':'#cfe0ff'}" stroke-width="1.6"/><path d="M${cx} ${cy-7}A7 7 0 0 0 ${cx} ${cy+7}Z" fill="#cfe0ff"/>`}</g>`;});
+  if(x.cny>s.t0&&x.cny<s.t1){let cx=X(x.cny);if(s.ecl.some(q=>Math.abs(X(q.ms)-cx)<20))cx-=20;o+=`<g class="yev" data-tip="${esc(y.cEast(YEAR))}: ${esc(fmtD(Z.chineseNewYear(YEAR).day*D,'UTC'))}"><text x="${cx}" y="${cy+6}" text-anchor="middle" class="yhz">${HANZI[Z.eastern(x.cny+3*D).animal]}</text></g>`;}
+  if(x.ret&&x.ret<s.t1){const cx=X(x.ret);o+=`<g class="yev pulse" data-tip="${esc(y.bRet(fmtDT(x.ret,VTZ)))}"><path d="${starPath(cx,cy,10,4.2)}" fill="#ffd27a"/></g>`;}
+  const now=Date.now();if(now>s.t0&&now<s.t1)o+=`<line x1="${X(now)}" x2="${X(now)}" y1="${top-4}" y2="${h-6}" stroke="#7ef0d1" stroke-dasharray="3 3"/>`;
+  YLS.setAttribute('viewBox',`0 0 ${w} ${h}`);YLS.style.height=h+'px';
+  YLS.innerHTML=`<defs><pattern id="yh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(255,179,107,.18)"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ffb36b" stroke-width="2"/></pattern></defs>${o}`;
+  YLS.classList.remove('go');void YLS.getBoundingClientRect();if(YLS.closest('.reveal')?.classList.contains('in'))YLS.classList.add('go');
+  $('ylg').innerHTML=`<span style="--c:#7ef0d1">${esc(y.lg.good)}</span><span style="--c:#ff7a52">${esc(y.lg.tense)}</span><span style="--c:#ff8fd0">${esc(y.lg.me)}</span><span style="--c:#ffb36b">${esc(y.lg.retro)}</span><span style="--c:#cfe0ff">${esc(y.lg.ecl)}</span><span style="--c:#ffd27a">${esc(y.lg.ret)}</span>`;
+  const tip=$('tip');
+  YLS.onpointermove=ev=>{const c=ev.target.closest('[data-tip]');if(!c){tip.style.display='none';return;}tip.textContent=c.dataset.tip;tip.style.display='block';tip.style.left=Math.min(innerWidth-250,ev.clientX+12)+'px';tip.style.top=(ev.clientY+14)+'px';};
+  YLS.onpointerleave=()=>tip.style.display='none';
+}
+function starPath(cx,cy,R,r){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;d+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1);}return d+'Z';}
+new ResizeObserver(()=>{if(RES&&YSC)drawYearLine(RES,YX(RES));}).observe(YLS);
+function YX(res){const s=YSC;const clip=g=>({...g,a:Math.max(g.a,s.t0),b:Math.min(g.b,s.t1)});return {jup:s.Jupiter.signs.map(clip).filter(g=>g.b-g.a>D),sat:s.Saturn.signs.map(clip).filter(g=>g.b-g.a>D),ret:Z.solarReturn(res.span.lon,s.t0-D),cny:Z.chineseNewYear(YEAR).ms};}
+new IntersectionObserver(es=>es.forEach(q=>{if(q.isIntersecting)YLS.classList.add('go');}),{threshold:.2}).observe(YLS);
 
 // ---------- hero: neighbouring signs take turns ----------
 let HP=Math.floor(Math.random()*12),HT=null,HFIX=null;
