@@ -91,6 +91,24 @@ footer{color:var(--muted);font-size:13.5px}
       <h2 data-i18n="slTitle"></h2>
       <p data-i18n="slText"></p>
     </a>
+    <a class="card" href="zodiac/">
+      <svg viewBox="0 0 160 100" aria-hidden="true">
+        <rect width="160" height="100" fill="#060d17"/>
+        <g fill="#fff"><circle cx="14" cy="14" r=".8"/><circle cx="30" cy="80" r=".6"/><circle cx="140" cy="18" r=".9"/><circle cx="150" cy="76" r=".6"/><circle cx="22" cy="48" r=".5"/><circle cx="128" cy="90" r=".7"/></g>
+        <circle cx="80" cy="50" r="42" fill="none" stroke="#3a5070" stroke-width="9"/>
+        <path d="M80 8 A42 42 0 0 1 116.4 29" fill="none" stroke="#2d4a6b" stroke-width="9"/>
+        <circle cx="80" cy="50" r="33" fill="none" stroke="#3a5070" stroke-width=".6"/>
+        <path d="M80 8v84M38 50h84M50.3 20.3l59.4 59.4M109.7 20.3l-59.4 59.4" stroke="#3a5070" stroke-width=".5"/>
+        <path d="M80 50 L98 22" stroke="#7ef0d1" stroke-width="1" stroke-dasharray="2 2"/>
+        <line x1="80" y1="50" x2="96" y2="25" stroke="#ffb36b" stroke-width="1"/>
+        <circle cx="96" cy="25" r="5" fill="#ff6a3d" opacity=".35"/><circle cx="96" cy="25" r="2.8" fill="#ffb36b"/>
+        <circle cx="62" cy="66" r="2" fill="#cfe0ff"/><circle cx="70" cy="30" r="1.3" fill="#fff"/><circle cx="104" cy="60" r="1.3" fill="#fff"/>
+        <circle cx="80" cy="50" r="1.6" fill="#8fc0ff"/>
+      </svg>
+      <span>zodiac</span>
+      <h2 data-i18n="zdTitle"></h2>
+      <p data-i18n="zdText"></p>
+    </a>
   </main>
   <footer data-i18n="foot"></footer>
 </div>
@@ -100,11 +118,13 @@ const I18N={
     ssTitle:'Spin Stencil', ssText:'Turns a picture into a rotating colouring stencil: a disk with numbered windows and a base sheet with marks. PDF and SVG for printing, hand cutting or a laser.',
     cmTitle:'Cadastre Map KZ', cmText:'Kazakhstan land cadastre (EGKN) layers over any base map: Google, Yandex, Bing, Esri, 2GIS or the national satellite. Draw a plot, get its area, perimeter and coordinate list, print a plan.',
     slTitle:'Shadow Lamp', slText:'Turns a picture into a stencil for a shadow lamp that casts it on the wall: a flat panel, a cylinder shade or a wall box with an LED. STL for 3D printing, SVG and DXF for a laser. Russian interface for now.',
+    zdTitle:'Zodiac to the Minute', zdText:'Date, time and place of birth give your sun sign to the minute and the exact moment the Sun changed sign that year, with an animated sky chart, the Moon, the ascendant and the Chinese year. Opens in Russian, Kazakh or English.',
     foot:'Open source. Every app works offline once loaded, except the maps, which need the internet.' },
   ru:{ doc:'Мини-приложения', title:'Мини-приложения', lead:'Небольшие одностраничные инструменты. Каждый — один HTML-файл, работает в браузере, ничего не нужно ставить.',
     ssTitle:'Поворотный трафарет', ssText:'Превращает картинку в поворотную раскраску: диск с пронумерованными окнами и основу с метками. PDF и SVG для печати, ручной резки или лазера.',
     slTitle:'Теневой фонарь', slText:'Превращает картинку в трафарет для теневого фонаря, который рисует её тенью на стене: плоская панель, абажур-цилиндр или короб на стену со светодиодом. STL для 3D-печати, SVG и DXF для лазера.',
     cmTitle:'Кадастровая карта РК', cmText:'Слои ЕГКН поверх любой подложки: Google, Яндекс, Bing, Esri, 2ГИС или «Гарыш Сапары». Нарисуйте участок — площадь, периметр, каталог координат и схема для печати.',
+    zdTitle:'Знак до минуты', zdText:'По дате, времени и городу рождения: знак по Солнцу с точностью до минуты, момент перехода в соседний знак, анимированная схема неба, Луна, асцендент и восточный год. Русский, казахский и английский.',
     foot:'Открытый код. Загруженное приложение работает и без интернета, кроме карт — им нужна сеть.' }
 };
 let LANG='en'; try{ const v=localStorage.getItem('spinstencil-lang'); if(v==='ru'||v==='en') LANG=v; }catch(e){}

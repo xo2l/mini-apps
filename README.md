@@ -6,9 +6,10 @@ Small single-page web tools. Each app is one self-contained `index.html` in its 
 |---|---|
 | [Spin Stencil](spin-stencil/) | Turns a picture into a rotating colouring stencil: a disk with numbered windows and a base sheet with marks. Exports PDF (A4, 1:1) and SVG for hand cutting or a laser/plotter. |
 | [Shadow Lamp](shadow-lamp/) | Turns a picture into a stencil for a shadow lamp that casts the picture on the wall: a flat panel, a cylinder shade or a wall-mounted box with an LED. Exports STL for 3D printing and SVG/DXF for a laser. |
+| [Zodiac to the Minute](zodiac/) | Sun sign from date, time and place of birth, to the minute: the exact moment the Sun changed sign that year, whether you were born on a cusp, an animated chart of the sky with the Moon, planets and ascendant, the Chinese year, and the same day and hour across 1950–2030. |
 | [Cadastre Map KZ](cadastre-map/) | Kazakhstan land cadastre (EGKN) layers over a base map of your choice. Draw a plot to get its area, perimeter, coordinate list and a printable plan. |
 
-Every app has an English interface by default with a switch to Russian, except Shadow Lamp, which is in Russian for now.
+Every app has an English interface by default with a switch to Russian, except Shadow Lamp, which is in Russian for now, and Zodiac to the Minute, which opens in the browser's language (Russian, Kazakh or English) with a switch.
 
 ## Spin Stencil
 
@@ -54,6 +55,20 @@ The page also works out the electrics and cost: USB 5 V, a resistor for the chos
 
 Limitations: the middle of the picture is covered by the box itself, and the light gets weaker towards the edge of the picture. A frosted bulb blurs the shadow; use a small single LED.
 
+## Zodiac to the Minute
+
+The border between two signs moves by several hours from year to year, so people born on the 19th–23rd of a month often are not sure of their sign. The app takes the date, time and city of birth and works it out.
+
+- Local time is turned into UTC with the time zone rules of that place and year (summer time and old offsets included, from the browser's time zone database).
+- The Sun's apparent longitude of date comes from Astronomy Engine (MIT, inlined), accurate to better than an arc minute. The app then searches the exact moment the Sun entered and left the sign that year.
+- Born within 3 days of a border counts as a cusp; the page shows how many hours were left to the next sign.
+- The chart shows the signs, the Sun, Moon, planets (retrograde marked), and the ascendant and midheaven when the time is known.
+- Cards: Moon sign and phase, ascendant, Chinese zodiac year with the exact Chinese New Year date (computed from new moons and solar terms), planets table, elements, next year's solar return.
+- A strip of 1950–2030 shows, for the same day and hour, which years would have given the other sign.
+- Film mode hides the form for screen recording. The result lives in the link (#b…), nothing is sent anywhere.
+
+Limitation: the astronomy is real; what a sign means is tradition, not science.
+
 ## Cadastre Map KZ
 
 The public cadastre map of Kazakhstan ([map.gov4c.kz/egkn](https://map.gov4c.kz/egkn/)) only offers its own base maps. This app puts the same cadastre layers over any base map: Garysh Sapary (national satellite), Google satellite or hybrid, Esri, Bing, Yandex satellite or map, 2GIS, OpenStreetMap, the EGKN scheme or Kazgeodesy aerial photos.
@@ -84,5 +99,7 @@ Limitations: the official plan for an application is made in the local coordinat
 **Поворотный трафарет** превращает картинку в диск с пронумерованными окнами и основу с метками. Ставишь диск на метку, закрашиваешь окна с этим номером, поворачиваешь дальше. Рисунок проявляется только в конце. Для сплошных крупных форм используй режим «Контур»: на одном радиусе окна не могут занимать весь круг, иначе трафарет развалится.
 
 **Теневой фонарь** превращает картинку в трафарет для фонаря, который рисует её тенью на стене. Три формы: плоская панель, абажур-цилиндр и короб на стену. У короба есть основание с подвесами, отверстие под кнопку, стойка под светодиод 1 Вт и съёмные боковины в двух версиях: на неодимовых магнитах или на саморезах, дешевле. Выгрузка: STL для 3D-печати (архив из шести деталей) и SVG/DXF для лазерной резки фанеры 3 мм. На странице расчёт резистора, резкости тени, пластика и фанеры, список деталей с ценами и схема подключения.
+
+**Знак до минуты** считает знак по Солнцу по дате, времени и городу рождения и точный момент, когда Солнце в тот год перешло в соседний знак (часовые пояса и летнее время того года учитываются). Показывает, родился ли ты на стыке знаков, анимированную схему неба с Луной, планетами и асцендентом, восточный год и те же день и час в 1950–2030 годах. Открывается на языке браузера: русский, казахский или английский.
 
 **Кадастровая карта РК** показывает слои ЕГКН (зарегистрированные и испрашиваемые участки, аукционы, учётные кварталы, генплан, обследование земель и др.) поверх любой подложки: «Гарыш Сапары», Google, Яндекс, Bing, Esri, 2ГИС, OSM. Клик по карте даёт координаты и ссылку на сведения ЕГКН об участке. На вкладке «Рисование и площадь» можно нарисовать участок или поставить прямоугольник нужного размера и получить площадь (м², га, сотки), периметр, длины сторон, дирекционные углы, каталог координат и схему для печати. Есть экспорт в KML, GeoJSON и CSV. Координаты даются в WGS 84 и UTM; официальную схему в МСК делает землеустроитель.
