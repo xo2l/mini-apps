@@ -100,8 +100,11 @@ h2{font:600 clamp(21px,3vw,28px)/1.15 var(--f-d);margin:0 0 6px}
 .card .v{font:600 clamp(20px,3vw,26px)/1.15 var(--f-d)}
 .card .v .gl{font-family:var(--f-g);color:var(--sun2);margin-right:6px}
 .card p{margin:0;color:var(--muted);font-size:15px}
-.hanzi{font:500 64px/1 "Noto Sans SC",sans-serif;color:var(--sun2);text-shadow:0 0 24px rgba(255,140,80,.45)}
-.eastrow{display:flex;gap:14px;align-items:center}
+.hanzi{flex:0 0 72px;width:72px;height:72px;display:grid;place-items:center;font:500 60px/1 "Noto Sans SC",sans-serif;color:var(--sun2);text-shadow:0 0 18px rgba(255,140,80,.4);overflow:visible}
+.eastrow{display:flex;gap:16px;align-items:center}
+.eastrow>div{flex:1 1 auto;min-width:0}
+.card.east{grid-template-rows:auto 1fr}
+.card.east .eastrow{align-self:center}
 table{border-collapse:collapse;width:100%;font-size:15px}
 td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
 th{color:var(--dim);font-size:13px}
@@ -159,7 +162,7 @@ body.film .filmbar{display:flex}
 .reveal.in .ytips li{animation:fi .6s calc(var(--i)*.18s + .2s) both}
 @media(prefers-reduced-motion:reduce){#yline .ys,#yline .yev{opacity:1}}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.wheelbox{max-width:520px}}
-@media(max-width:420px){.row{grid-template-columns:1fr}}
+@media(max-width:420px){.row{grid-template-columns:1fr}.hanzi{flex-basis:56px;width:56px;height:56px;font-size:46px}.eastrow{gap:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -999,7 +1002,7 @@ function render(res,animate){
   const ea=res.east;const eName=`${e.elCn[ea.element]} · ${e.animals[ea.animal]}`;
   const cnyStr=fmtD(ea.cny*D,'UTC');
   let eastP=e.eastTxt(eName,(ea.yang?e.yang:e.yin),cnyStr);if(ea.before)eastP+=' '+e.eastBefore(fmtD(ea.cnyNext*D,'UTC'),eName);
-  cards.push(`<div class="card"><h3>${esc(e.cEast)}</h3><div class="eastrow"><span class="hanzi">${HANZI[ea.animal]}</span><div><div class="v">${esc(e.animals[ea.animal])}</div><p>${esc(eastP)}</p></div></div></div>`);
+  cards.push(`<div class="card east"><h3>${esc(e.cEast)}</h3><div class="eastrow"><span class="hanzi">${HANZI[ea.animal]}</span><div><div class="v">${esc(e.animals[ea.animal])}</div><p>${esc(eastP)}</p></div></div></div>`);
   cards.push(`<div class="card" style="grid-column:span 1"><h3>${esc(e.cPlanets)}</h3><table><tbody>${res.pl.slice(2).map(p=>`<tr><td class="gl">${BODY_G[p.id]+VS}</td><td>${esc(e.bodies[p.id])}</td><td><span style="font-family:var(--f-g)">${SIGN_G[p.sign]}</span> ${esc(sg[p.sign])} ${esc(dm(p.deg))}</td><td class="r">${p.retro?'℞':''}</td></tr>`).join('')}</tbody></table></div>`);
   const cnt={fire:0,earth:0,air:0,water:0};res.pl.forEach(p=>cnt[ELEM[p.sign%4]]++);if(res.ang)cnt[ELEM[Math.floor(res.ang.asc/30)%4]]++;
   const mx=Math.max(...Object.values(cnt));
@@ -1170,7 +1173,7 @@ function renderYear(res){
   best.sort((p,q)=>p.ms-q.ms);
   cards.push(`<div class="card"><h3>${esc(y.cBest)}</h3><ul class="yl">${best.map(b=>`<li>${esc(b.t)}</li>`).join('')}</ul></div>`);
   const cny=Z.chineseNewYear(YEAR),ea=Z.eastern(cny.day*D+D*2);
-  cards.push(`<div class="card"><h3>${esc(y.cEast(YEAR))}</h3><div class="eastrow"><span class="hanzi">${HANZI[ea.animal]}</span><div><div class="v">${esc(e.animals[ea.animal])}</div><p>${esc(y.eastY(fmtD(cny.day*D,'UTC'),e.elCn[ea.element],e.animals[ea.animal]))} ${esc(y.rel[eastRel(ea.animal,res.east.animal)])}</p></div></div></div>`);
+  cards.push(`<div class="card east"><h3>${esc(y.cEast(YEAR))}</h3><div class="eastrow"><span class="hanzi">${HANZI[ea.animal]}</span><div><div class="v">${esc(e.animals[ea.animal])}</div><p>${esc(y.eastY(fmtD(cny.day*D,'UTC'),e.elCn[ea.element],e.animals[ea.animal]))} ${esc(y.rel[eastRel(ea.animal,res.east.animal)])}</p></div></div></div>`);
   $('yCards').innerHTML=cards.join('');
   const tp=y.tips[us];
   $('yTips').innerHTML=`<h3>${esc(y.tipsH(YEAR))}</h3><ol>${tp.map((t,i)=>`<li style="--i:${i}"><span>${i===2?`<b>${esc(y.cyber)}</b>`:''}${esc(t)}</span></li>`).join('')}</ol>`;
