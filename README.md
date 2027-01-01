@@ -60,6 +60,7 @@ Limitations: the middle of the picture is covered by the box itself, and the lig
 The border between two signs moves by several hours from year to year, so people born on the 19th–23rd of a month often are not sure of their sign. The app takes the date, time and city of birth and works it out.
 
 - Local time is turned into UTC with the time zone rules of that place and year (summer time and old offsets included, from the browser's time zone database).
+- City list: all 89 cities of Kazakhstan, each tied to its region's time zone history (western regions on UTC+4/+5, Kyzylorda's 2018 change, summer time until 2004, one zone for the whole country since March 2024), plus nearby cities in Russia, Central Asia and a few world capitals. Any other place can be set by coordinates and time zone.
 - The Sun's apparent longitude of date comes from Astronomy Engine (MIT, inlined), accurate to better than an arc minute. The app then searches the exact moment the Sun entered and left the sign that year.
 - Born within 3 days of a border counts as a cusp; the page shows how many hours were left to the next sign.
 - The chart shows the signs, the Sun, Moon, planets (retrograde marked), and the ascendant and midheaven when the time is known.
